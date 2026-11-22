@@ -1519,6 +1519,13 @@ def reload_album_lyrics(request: Request, lib: Lib, album_id: int):
     )
 
 
+@router.post("/playlists/{playlist_id}/play")
+def play_playlist(lib: Lib, playlist_id: int):
+    """Log a listen of every song in the playlist."""
+    found(lib.record_playlist_play, playlist_id)
+    return Response(headers={"HX-Trigger": ", ".join(("songs-changed", *PLAY_TRIGGER))})
+
+
 @router.post("/albums/{album_id}/playlists")
 async def add_album_to_playlist(request: Request, lib: Lib, album_id: int):
     form = await request.form()

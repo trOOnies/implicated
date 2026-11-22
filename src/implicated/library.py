@@ -2040,6 +2040,15 @@ class Library:
             self.finish_album(album_id)
             return plays
 
+    def record_playlist_play(self, playlist_id: int) -> list[Play]:
+        """Log a listen of every song in the playlist, in its order. Like any listen, it takes
+        them out of Listen Later."""
+        self.get_playlist(playlist_id)
+        played_at = _now()
+        songs = self.list_songs(playlist_id=playlist_id, order="playlist")
+        with self.transaction():
+            return [self.record_play(s.song.id, played_at) for s in songs]
+
     def finish_album(self, album_id: int) -> None:
         """The album was listened to in full, so it leaves Listen Later, with the editions
         merged with it. (Artists only ever leave it by hand.)"""

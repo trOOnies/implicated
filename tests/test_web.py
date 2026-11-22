@@ -1845,6 +1845,22 @@ def test_album_played_button(client: TestClient, client_lib: Library, web_sample
     assert client.post("/albums/99/play").status_code == 404
 
 
+def test_playlist_played_button(client: TestClient, client_lib: Library, web_sample: Sample):
+    playlist = client_lib.create_playlist(PlaylistIn("Mix")).id
+    url = f"/playlists/{playlist}"
+    assert f'hx-post="{url}/play"' in client.get(url).text  # disabled while empty
+    client_lib.add_to_playlist(playlist, web_sample.song_ids)
+    page = client.get(url).text
+    assert f'hx-post="{url}/play"' in page and "takes them all out of it" not in page
+    response = client.post(f"{url}/play")
+    assert response.status_code == 200
+    assert "plays-changed" in response.headers["HX-Trigger"]
+    assert [s.play_count for s in client_lib.list_songs(playlist_id=playlist)] == [1, 1]
+    later = client_lib.special_playlist("listen_later").id
+    assert "takes them all out of it" in client.get(f"/playlists/{later}").text
+    assert client.post("/playlists/999/play").status_code == 404
+
+
 def test_live_play_is_only_reached_from_albums_and_playlists(
     client: TestClient, client_lib: Library, web_sample: Sample
 ):

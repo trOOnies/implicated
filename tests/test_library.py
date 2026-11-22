@@ -1716,6 +1716,23 @@ def test_record_album_play(lib: Library, sample: Sample):
         lib.record_album_play(99)
 
 
+def test_record_playlist_play(lib: Library, sample: Sample):
+    first, second = sample.song_ids
+    playlist = lib.create_playlist(PlaylistIn("Mix")).id
+    lib.add_to_playlist(playlist, [second, first])
+    lib.toggle("song", first, "listen_later")
+    plays = lib.record_playlist_play(playlist)
+    assert [p.song_id for p in plays] == [second, first]  # in the playlist's order
+    assert {s.song.id: s.play_count for s in lib.list_songs(playlist_id=playlist)} == {
+        first: 1,
+        second: 1,
+    }
+    assert not lib.get_song(first).listen_later
+    assert lib.record_playlist_play(lib.create_playlist(PlaylistIn("Empty")).id) == []
+    with pytest.raises(NotFound):
+        lib.record_playlist_play(99)
+
+
 def test_playing_an_album_clears_its_listen_later_but_not_its_artists(lib: Library, sample: Sample):
     lib.toggle("album", sample.album_id, "listen_later")
     lib.toggle("artist", sample.artist_id, "listen_later")

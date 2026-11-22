@@ -1,3 +1,4 @@
+{% from "_icons.html" import icon %}
 <section id="playlist-info" class="card info media-head">
   <div class="cover-pick">
     {% with size='big' %}{% include "_playlist_cover.html" %}{% endwith %}
@@ -23,6 +24,9 @@
     <h1>{{ playlist.name }}</h1>
     {% if playlist.kind %}<span class="tag">built in</span>{% endif %}
     <span class="spacer"></span>
+    <button type="button" class="icon primary" hx-post="/playlists/{{ playlist.id }}/play" hx-swap="none"{% if not songs %} disabled{% endif %}
+            {% if playlist.kind == 'listen_later' %}hx-confirm="Log a listen of every song in {{ playlist.name }}? That takes them all out of it."{% endif %}
+            title="Played: log a listen of every song in the playlist" aria-label="Played">{{ icon('play') }}</button>
     <button type="button" hx-post="/live/playlist/{{ playlist.id }}" hx-swap="none"{% if not songs %} disabled{% endif %}
             title="Follow the playlist song by song">Live Play</button>
     <button type="button" class="secondary" hx-post="/playlists/{{ playlist.id }}/tiers" hx-swap="none"{% if not songs and not has_tier_list %} disabled{% endif %}
