@@ -65,6 +65,31 @@ def test_merge_and_unmerge(lib: Library, sample: Sample):
         lib.merge_songs(first, [9999])
 
 
+def test_merged_songs_share_lyrics(lib: Library, sample: Sample):
+    first, second = sample.song_ids
+    album, (d_first, d_second, bonus) = deluxe(lib, sample)
+    lib.set_lyrics(first, "Words")
+    song = lib.get_song(second)
+    lib.update_song(second, SongIn(song.artist_id, song.title, song.album_id, no_lyrics=True))
+
+    def deluxe_counts():
+        summary = next(a for a in lib.list_albums() if a.album.id == album)
+        return summary.lyrics_count, summary.no_lyrics_count
+
+    assert deluxe_counts() == (0, 0)
+    lib.merge_songs(first, [d_first])
+    lib.merge_songs(second, [d_second])
+    # The deluxe copies have the lyrics of their main versions, or none to have.
+    assert deluxe_counts() == (1, 1)
+    states = {s.song.id: s.lyrics_state for s in lib.list_songs(album_id=album)}
+    assert states == {d_first: "found", d_second: "none", bonus: "missing"}
+    assert ids(lib.list_songs(album_id=album, missing_lyrics=True)) == [bonus]
+    # The bonus track still misses them.
+    assert album in [a.album.id for a in lib.list_albums(missing_lyrics=True)]
+    lib.set_lyrics(bonus, "More words")
+    assert album not in [a.album.id for a in lib.list_albums(missing_lyrics=True)]
+
+
 def test_merged_songs_share_plays_marks_and_rating(lib: Library, sample: Sample):
     first, second = sample.song_ids
     _album, (d_first, *_rest) = deluxe(lib, sample)

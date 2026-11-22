@@ -1384,8 +1384,9 @@ def _album_context(lib: Library, album_id: int) -> dict:
         "play_count": next(
             (a.play_count for a in lib.list_albums(album.artist_id) if a.album.id == album_id), 0
         ),
-        "lyrics_count": sum(1 for s in songs if s.song.lyrics and not s.song.no_lyrics),
-        "no_lyrics_count": sum(1 for s in songs if s.song.no_lyrics),
+        # Merged songs share their lyrics (see ``SongSummary.lyrics_state``).
+        "lyrics_count": sum(1 for s in songs if s.lyrics_state == "found"),
+        "no_lyrics_count": sum(1 for s in songs if s.lyrics_state == "none"),
         "has_tier_list": lib.has_tier_list("album", album_id),
         "main_edition": lib.get_album(album.main_id) if album.main_id else None,
         "edition_count": len(lib.album_editions(album_id)),

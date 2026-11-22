@@ -336,7 +336,22 @@ ARTISTS_WHERE = """
      AND (:favorites = 0 OR a.favorite = 1)
      AND (:listen_later = 0 OR a.listen_later = 1)
 """
-SONGS_WHERE = """
+
+
+def _lyrics_state(s: str) -> str:
+    """SQL for the lyrics of song ``s``: 'found', 'none' (it has no words) or 'missing'. Merged
+    songs share them, so the deluxe edition's copy of a song has the lyrics of its main version
+    (or any other one), and is an instrumental when another version is marked as one; a song
+    marked "no lyrics" itself never has any."""
+    same = f"(v.id = COALESCE({s}.main_id, {s}.id) OR v.main_id = COALESCE({s}.main_id, {s}.id))"
+    return f"""CASE WHEN {s}.no_lyrics = 1 THEN 'none'
+        WHEN EXISTS (SELECT 1 FROM songs v WHERE {same}
+                        AND v.lyrics IS NOT NULL AND v.no_lyrics = 0) THEN 'found'
+        WHEN EXISTS (SELECT 1 FROM songs v WHERE {same} AND v.no_lyrics = 1) THEN 'none'
+        ELSE 'missing' END"""
+
+
+SONGS_WHERE = f"""
     FROM songs s
     JOIN artists ar ON ar.id = s.artist_id
     LEFT JOIN albums al ON al.id = s.album_id
@@ -349,7 +364,7 @@ SONGS_WHERE = """
                                          WHERE song_id = s.id AND artist_id = :featuring))
      AND (:favorites = 0 OR s.favorite = 1)
      AND (:listen_later = 0 OR s.listen_later = 1)
-     AND (:missing_lyrics = 0 OR (s.lyrics IS NULL AND s.no_lyrics = 0))
+     AND (:missing_lyrics = 0 OR {_lyrics_state("s")} = 'missing')
      AND (:mains_only = 0 OR s.main_id IS NULL)
      AND (:q IS NULL OR s.title LIKE '%' || :q || '%'
           OR ar.name LIKE '%' || :q || '%'
@@ -369,6 +384,7 @@ SONGS_WHERE = """
 SAME_SONG = """
     SELECT id FROM songs WHERE id = COALESCE(s.main_id, s.id) OR main_id = COALESCE(s.main_id, s.id)
 """
+
 
 # Which of an artist's pictures ``list_pictures`` and ``count_pictures`` look at: ``q`` is found in
 # the name, file name, description or any tag, and ``tag`` is one of the tags, ignoring case.
@@ -397,8 +413,8 @@ ALBUMS_WHERE = f"""
      AND (:mains_only = 0 OR al.main_id IS NULL)
      AND (:cd IS NULL OR al.cd = :cd)
      AND (:vinyl IS NULL OR al.vinyl = :vinyl)
-     AND (:missing_lyrics = 0 OR EXISTS (SELECT 1 FROM songs WHERE album_id = al.id
-                                             AND lyrics IS NULL AND no_lyrics = 0))
+     AND (:missing_lyrics = 0 OR EXISTS (SELECT 1 FROM songs x WHERE x.album_id = al.id
+                                             AND {_lyrics_state("x")} = 'missing'))
      AND (:no_own_cover = 0 OR al.cover IS NULL
           OR EXISTS (SELECT 1 FROM albums o WHERE o.id != al.id AND {SAME_COVER}))
      AND (:q IS NULL OR al.title LIKE '%' || :q || '%'
@@ -1240,10 +1256,10 @@ class Library:
                      WHERE s.album_id = al.id) AS x_plays,
                    (SELECT MAX(p.played_at) FROM plays p JOIN songs s ON s.id = p.song_id
                      WHERE s.album_id = al.id) AS x_last_played,
-                   (SELECT COUNT(*) FROM songs WHERE album_id = al.id
-                       AND lyrics IS NOT NULL AND no_lyrics = 0) AS x_lyrics,
-                   (SELECT COUNT(*) FROM songs WHERE album_id = al.id
-                       AND no_lyrics = 1) AS x_no_lyrics,
+                   (SELECT COUNT(*) FROM songs x WHERE x.album_id = al.id
+                       AND {_lyrics_state("x")} = 'found') AS x_lyrics,
+                   (SELECT COUNT(*) FROM songs x WHERE x.album_id = al.id
+                       AND {_lyrics_state("x")} = 'none') AS x_no_lyrics,
                    EXISTS (SELECT 1 FROM albums o WHERE o.id != al.id
                               AND {SAME_COVER}) AS x_shared_cover
               {ALBUMS_WHERE}
@@ -1554,7 +1570,8 @@ class Library:
                    (SELECT COUNT(*) FROM plays WHERE song_id IN ({SAME_SONG})) AS x_plays,
                    (SELECT MAX(played_at) FROM plays WHERE song_id IN ({SAME_SONG}))
                        AS x_last_played,
-                   (SELECT COUNT(*) FROM song_videos WHERE song_id = s.id) AS x_videos
+                   (SELECT COUNT(*) FROM song_videos WHERE song_id = s.id) AS x_videos,
+                   {_lyrics_state("s")} AS x_lyrics_state
               {SONGS_WHERE}
              ORDER BY {"s.favorite DESC," if favorites_first else ""} {order_by}, s.id
              LIMIT :limit OFFSET :offset
@@ -1590,6 +1607,7 @@ class Library:
                     extra["last_played"],
                     extra["videos"],
                     extra["album_cover"],
+                    extra["lyrics_state"],
                 )
             )
         return out

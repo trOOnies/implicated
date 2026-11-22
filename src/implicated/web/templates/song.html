@@ -15,6 +15,7 @@
      hx-trigger="playlists-changed from:body, song-changed from:body" hx-swap="innerHTML">
   {% include "_song_info.html" %}
 </div>
+{% include "_lyrics.html" %}
 <div class="layout">
   <div>
     {% with song_id=s.song.id, error=None, form={} %}{% include "_videos.html" %}{% endwith %}
@@ -25,6 +26,5 @@
   </aside>
 </div>
 {# Full width, so the tab fits more bars on a line. #}
-{% include "_lyrics.html" %}
 {% include "_tab.html" %}
 {% endblock %}

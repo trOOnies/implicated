@@ -423,6 +423,9 @@ class SongSummary:
     last_played: str | None = None
     video_count: int = 0
     album_cover: str | None = None
+    # "found", "none" (the song has no words) or "missing". Merged songs share them, so this can
+    # be "found" while ``song.lyrics`` is ``None``: another version of the song has them.
+    lyrics_state: str = "missing"
 
 
 @dataclass
