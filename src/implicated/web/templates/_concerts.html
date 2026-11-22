@@ -5,7 +5,7 @@
 <div class="table-scroll">
 <table class="concerts sortable">
   <thead>
-    <tr><th>Date</th><th></th><th>Band</th><th>Tour</th><th>City</th><th>Country</th><th>{{ 'Status' if upcoming else 'Went' }}</th><th>Setlist</th><th></th></tr>
+    <tr><th>Date</th><th></th><th>Band</th><th>Tour</th><th>Place</th><th>{{ 'Status' if upcoming else 'Went' }}</th><th>Setlist</th><th></th></tr>
   </thead>
   <tbody>
     {% for c in concerts %}
@@ -22,8 +22,7 @@
       </td>
       <td data-sort="{{ c.band }}">{% if artist %}<a href="/artists/{{ artist.id }}">{{ c.band }}</a>{% else %}{{ c.band }}{% endif %}</td>
       <td>{{ c.tour or '' }}</td>
-      <td>{{ c.city or '' }}</td>
-      <td>{{ c.country or '' }}</td>
+      <td data-sort="{{ c.country or '' }} {{ c.city or '' }}">{{ c.city or '' }}{% if c.country %}<div class="small">{{ c.country }}</div>{% endif %}</td>
       <td data-sort="{{ status }}">
         <form hx-post="/concerts/{{ c.line }}/status" hx-trigger="change" hx-target="#concerts" hx-swap="outerHTML">
           <input type="hidden" name="date" value="{{ c.date }}">
@@ -75,7 +74,7 @@
     {% for w in warnings %}<p class="warning">⚠ {{ w }}</p>{% endfor %}
   </section>
   {% endif %}
-  <div class="layout">
+  <div class="layout concerts-layout">
   <div>
   <section class="card">
     {% set going = upcoming | selectattr('going') | list %}
@@ -99,7 +98,7 @@
   </section>
   {% endif %}
   </div>
-  <aside>
+  <aside class="concert-forms">
     <datalist id="bands">{% for artist in artists.values() %}<option value="{{ artist.name }}"></option>{% endfor %}</datalist>
     {% include "_concert_form.html" %}
     <section class="card">

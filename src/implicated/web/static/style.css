@@ -641,6 +641,17 @@ details.budget > .row { margin-top: .5rem; }
 
 /* Concerts you are going to stand out */
 .concerts tr.going td { background: var(--accent-soft); }
+/* The dates keep their line, and the setlist picker shrinks to its column instead of pushing
+   the table past its card */
+table.concerts td:first-child { white-space: nowrap; }
+table.concerts td.setlist select { width: 100%; min-width: 12rem; }
+/* The tables need about 900px, so below about two thirds of a screen the forms go under them,
+   side by side while they fit */
+@media (max-width: 1320px) {
+  .layout.concerts-layout { grid-template-columns: minmax(0, 1fr); }
+  .concert-forms { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  .concert-forms > .card { margin-bottom: 0; }
+}
 
 /* Featured artists of a song */
 .featuring { margin-left: .2rem; }
