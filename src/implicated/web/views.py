@@ -33,6 +33,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
+from markupsafe import Markup
 from starlette.background import BackgroundTask
 from starlette.datastructures import FormData, ImmutableMultiDict
 
@@ -855,7 +856,9 @@ def exit_app(request: Request):
     # Only the page's own button may stop the server: other sites cannot send this header.
     if "hx-request" not in request.headers:
         raise HTTPException(403, "stop the server from the exit button")
-    response = render(request, "_goodbye.html")
+    # The logo goes in the page itself: the server may be gone before it could be fetched.
+    logo = (Path(__file__).parent / "static" / "favicon.svg").read_text(encoding="utf-8")
+    response = render(request, "_goodbye.html", logo=Markup(logo))
     response.background = BackgroundTask(shutdown.stop)  # once the page has its answer
     return response
 

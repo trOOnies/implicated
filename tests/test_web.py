@@ -1783,6 +1783,9 @@ def test_exit_button_stops_the_server(client: TestClient, monkeypatch: pytest.Mo
     assert client.post("/exit").status_code == 403 and not stopped  # only from the page
     bye = client.post("/exit", headers={"HX-Request": "true"})
     assert "implicated has stopped" in bye.text and "window.close()" in bye.text
+    # The logo is in the page, as the stopped server could not send it afterwards.
+    assert '<div class="goodbye-logo"' in bye.text and "<svg" in bye.text
+    assert "favicon.svg" not in bye.text
     assert stopped == [True]  # after the answer was sent
 
 

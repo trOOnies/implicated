@@ -100,6 +100,7 @@ p { margin: .25rem 0; }
 .site-header .theme .moon { display: none; }
 .site-header .theme svg { display: block; }
 .goodbye { max-width: 32rem; margin: 4rem auto; text-align: center; }
+.goodbye-logo svg { display: block; width: 72px; height: 72px; margin: 0 auto 0.75rem; }
 
 main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
 /* Pages that use the whole width (the tier list), with a margin growing with the window */
