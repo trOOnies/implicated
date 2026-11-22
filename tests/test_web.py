@@ -1875,7 +1875,7 @@ def test_live_play(client: TestClient, client_lib: Library, web_sample: Sample, 
 
     page = client.get(url).text
     assert "Live Play: <a" in page and ">Dummy</a>" in page
-    assert '<span aria-current="page">Live Play</span>' in page
+    assert '<span aria-current="page">Live Play</span>' not in page  # not a tab
     assert '<body class="live-page">' in page and "<body>" in client.get("/songs").text
     assert f"/api/albums/{album}/cover" in page
     assert '</div> <span class="muted">5:02</span></div>' in page  # beside the bar
