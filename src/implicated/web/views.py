@@ -1055,6 +1055,20 @@ async def update_artist(request: Request, lib: Lib, artist_id: int):
     )
 
 
+@router.post("/artists/{artist_id}/lyrics/reload")
+def reload_artist_lyrics(request: Request, lib: Lib, artist_id: int):
+    """Read the lyrics files of every song of the artist again."""
+    found(lib.get_artist, artist_id)
+    count, errors = lib.reload_songs_lyrics(artist_id=artist_id)
+    return render(
+        request,
+        "_lyrics_reloaded.html",
+        trigger=("songs-changed", "albums-changed"),
+        count=count,
+        errors=errors,
+    )
+
+
 @router.post("/artists/{artist_id}/delete")
 def delete_artist(lib: Lib, artist_id: int):
     found(lib.delete_artist, artist_id)
@@ -1493,6 +1507,16 @@ def play_album(lib: Lib, album_id: int):
     """Log a listen of every song on the album."""
     found(lib.record_album_play, album_id)
     return Response(headers={"HX-Trigger": ", ".join(("songs-changed", *PLAY_TRIGGER))})
+
+
+@router.post("/albums/{album_id}/lyrics/reload")
+def reload_album_lyrics(request: Request, lib: Lib, album_id: int):
+    """Read the lyrics files of every song on the album again."""
+    found(lib.get_album, album_id)
+    count, errors = lib.reload_songs_lyrics(album_id=album_id)
+    return render(
+        request, "_lyrics_reloaded.html", trigger=("songs-changed",), count=count, errors=errors
+    )
 
 
 @router.post("/albums/{album_id}/playlists")

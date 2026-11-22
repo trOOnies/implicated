@@ -1,0 +1,7 @@
+{# What reading an album's or an artist's lyrics files again did: `count` songs read, and the files that could not be. #}
+{% if errors %}
+<div class="error small" role="alert">Could not read {{ errors | length }} of {{ count }} lyrics files:
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% else %}
+<p class="muted small" role="status">Read the lyrics of {{ count }} {{ 'song' if count == 1 else 'songs' }} again.</p>
+{% endif %}

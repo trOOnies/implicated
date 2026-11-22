@@ -1852,6 +1852,21 @@ class Library:
             raise ValueError(f"{path.name} is not UTF-8 text") from None
         return self.set_lyrics(song_id, text.strip() or plain_lyrics(self.timed_lyrics(song_id)))
 
+    def reload_songs_lyrics(
+        self, *, album_id: int | None = None, artist_id: int | None = None
+    ) -> tuple[int, list[str]]:
+        """``reload_lyrics`` for every song of the album or the artist, so lyrics and timed
+        lyrics files added by hand count at once. Returns how many songs were read and a
+        message for each file that could not be (those songs keep their stored lyrics)."""
+        songs = self.list_songs(album_id=album_id, artist_id=artist_id)
+        errors = []
+        for s in songs:
+            try:
+                self.reload_lyrics(s.song.id)
+            except (ValueError, OSError) as exc:
+                errors.append(f"{s.song.title}: {exc}")
+        return len(songs), errors
+
     def set_lyrics(self, song_id: int, lyrics: str | None, detect_explicit: bool = True) -> Song:
         """Store the song's lyrics; blank text marks them as missing again.
 

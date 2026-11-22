@@ -2871,6 +2871,34 @@ def test_reloaded_lyrics_mark_the_song_explicit(
     assert "HX-Trigger" not in client.get(url).headers  # already marked
 
 
+def test_reload_lyrics_of_an_album_or_artist(
+    client: TestClient, client_lib: Library, web_sample: Sample
+):
+    first, second = web_sample.song_ids
+    album_url, artist_url = f"/albums/{web_sample.album_id}", f"/artists/{web_sample.artist_id}"
+    assert f'hx-post="{album_url}/lyrics/reload"' in client.get(album_url).text
+    assert f'hx-post="{artist_url}/lyrics/reload"' in client.get(artist_url).text
+
+    # Files written by hand count once they are read again: an empty lyrics file takes the
+    # words of its timed lyrics.
+    client_lib.lyrics_path(first).write_text("Words\n")
+    client_lib.ensure_lyrics_file(second)
+    client_lib.lyrics_path(second).with_suffix(".lrc").write_text("[00:01.00]Timed words\n")
+    response = client.post(f"{album_url}/lyrics/reload")
+    assert response.headers["HX-Trigger"] == "songs-changed"
+    assert "Read the lyrics of 2 songs again." in response.text
+    assert client_lib.get_song(first).lyrics == "Words"
+    assert client_lib.get_song(second).lyrics == "Timed words"
+
+    client_lib.lyrics_path(first).write_bytes(b"\xff\xfe bad")
+    response = client.post(f"{artist_url}/lyrics/reload")
+    assert response.headers["HX-Trigger"] == "songs-changed, albums-changed"
+    assert "Could not read 1 of 2 lyrics files" in response.text and "not UTF-8" in response.text
+    assert client_lib.get_song(first).lyrics == "Words"  # kept
+    assert client.post("/albums/999/lyrics/reload").status_code == 404
+    assert client.post("/artists/999/lyrics/reload").status_code == 404
+
+
 def test_playlist_cover_on_the_playlist_page(
     client: TestClient, client_lib: Library, web_sample: Sample
 ):

@@ -7,6 +7,8 @@
      hx-trigger="songs-changed from:body, plays-changed from:body" hx-swap="innerHTML">
   {% include "_album_info.html" %}
 </div>
+{# Outside the slot above, which reloads after the album's lyrics are. #}
+<div id="lyrics-reloaded"></div>
 <div class="layout">
   <section class="card">
     <h2>Tracklist</h2>
