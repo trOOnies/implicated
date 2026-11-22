@@ -1668,6 +1668,16 @@ def _ctx(form_or_query) -> str:
     return ctx if ctx in ("all", "album", "playlist", "page", "featured") else "all"
 
 
+def _lyrics_file(lyrics_path: Path | None, lrc_path: Path | None) -> str | None:
+    """Which file holds the song's words, "lrc" or "txt"; ``None`` when neither does (every
+    song gets a lyrics file, but an empty one holds none)."""
+    if lrc_path:
+        return "lrc"
+    if lyrics_path and lyrics_path.is_file() and lyrics_path.read_bytes().strip():
+        return "txt"
+    return None
+
+
 def _lyrics_context(lib: Library, song_id: int, **extra) -> dict:
     """The song with its lyrics read again from its files, so edits show straight away."""
     timed_lines = []
@@ -1676,10 +1686,12 @@ def _lyrics_context(lib: Library, song_id: int, **extra) -> dict:
         timed_lines = lib.timed_lyrics(song_id)
     except (OSError, ValueError) as exc:
         extra.setdefault("error", f"Could not read the lyrics file: {exc}")
+    lyrics_path, lrc_path = lib.lyrics_path(song_id), lib.lrc_path(song_id)
     return {
         "s": lib.get_song_summary(song_id),
-        "lyrics_path": lib.lyrics_path(song_id),
-        "lrc_path": lib.lrc_path(song_id),
+        "lyrics_path": lyrics_path,
+        "lrc_path": lrc_path,
+        "lyrics_file": _lyrics_file(lyrics_path, lrc_path),
         "timed_lines": timed_lines,
         **extra,
     }
@@ -1734,6 +1746,7 @@ def song_page(request: Request, lib: Lib, song_id: int):
         videos=lib.list_videos(song_id),
         lyrics_path=context["lyrics_path"],
         lrc_path=context["lrc_path"],
+        lyrics_file=context["lyrics_file"],
         error=context.get("error"),
     )
 

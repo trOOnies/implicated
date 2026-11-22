@@ -2871,6 +2871,24 @@ def test_reloaded_lyrics_mark_the_song_explicit(
     assert "HX-Trigger" not in client.get(url).headers  # already marked
 
 
+def test_lyrics_title_marks_the_file_the_words_are_in(
+    client: TestClient, client_lib: Library, web_sample: Sample
+):
+    song_id = web_sample.song_ids[0]
+    url = f"/fragments/songs/{song_id}/lyrics"
+    client_lib.ensure_lyrics_file(song_id)
+    page = client.get(url).text
+    assert "📄" not in page and "🎤" not in page  # an empty lyrics file holds no words
+    client_lib.lyrics_path(song_id).write_text("Words\n")
+    page = client.get(url).text
+    assert "📄" in page and "🎤" not in page
+    client_lib.lyrics_path(song_id).with_suffix(".lrc").write_text("[00:01.00]Words\n")
+    page = client.get(f"/songs/{song_id}").text
+    card = page[page.index('<section id="lyrics"') :]
+    card = card[: card.index("</h2>")]
+    assert "🎤" in card and "📄" not in card
+
+
 def test_reload_lyrics_of_an_album_or_artist(
     client: TestClient, client_lib: Library, web_sample: Sample
 ):

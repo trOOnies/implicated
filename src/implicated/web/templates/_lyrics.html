@@ -1,9 +1,9 @@
-{# The lyrics card of a song page or Live Play (`live`). `lyrics_path` is the song's lyrics file, or None when the library has no folder for them; `lrc_path` is its timed lyrics file, if any, and `timed_lines` what that holds. Live Play has a clock, so it shows those lines for live.js to follow; everywhere else they read as plain lyrics. #}
+{# The lyrics card of a song page or Live Play (`live`). `lyrics_path` is the song's lyrics file, or None when the library has no folder for them; `lrc_path` is its timed lyrics file, if any, and `timed_lines` what that holds; `lyrics_file` is "lrc" or "txt" for the file the words are in, or None. Live Play has a clock, so it shows those lines for live.js to follow; everywhere else they read as plain lyrics. #}
 {% set file = lrc_path or lyrics_path %}
 {% set query = '?live=1' if live else '' %}
 <section id="lyrics" class="card">
   <div class="row">
-    <h2>Lyrics</h2>
+    <h2>Lyrics{% if lyrics_file == 'lrc' %} <span title="Timed lyrics, from {{ lrc_path.name }}">🎤</span>{% elif lyrics_file == 'txt' %} <span title="Lyrics, from {{ lyrics_path.name }}">📄</span>{% endif %}</h2>
     <span class="spacer"></span>
     {% if lyrics_path %}
     <button type="button" {% if s.song.lyrics or s.song.no_lyrics %}class="secondary"{% endif %} hx-post="/songs/{{ s.song.id }}/lyrics/open{{ query }}"
