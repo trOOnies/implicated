@@ -2283,13 +2283,17 @@ def test_open_lyrics_opens_the_timed_file(
     assert "Opened <code>Mysterons.lrc</code>" in response.text and "data-at" in response.text
 
 
-def test_live_play_list_links_each_song_with_its_length(client: TestClient, web_sample: Sample):
+def test_live_play_list_skips_to_each_song_with_its_length(client: TestClient, web_sample: Sample):
     first, second = web_sample.song_ids
-    url = client.post(f"/live/album/{web_sample.album_id}").headers["HX-Redirect"]
+    album = web_sample.album_id
+    url = client.post(f"/live/album/{album}").headers["HX-Redirect"]
     tracks = client.get(url).text.split('<ol class="live-list">')[1].split("</ol>")[0]
-    assert tracks.count("<li") == 2
-    assert f'<a href="/songs/{first}">' in tracks
-    assert f'<a href="/songs/{second}">' in tracks and tracks.count('<span class="muted">') == 2
+    assert tracks.count("<li") == 2 and tracks.count('<span class="muted">') == 2
+    assert "/songs/" not in tracks  # they play the song in Live Play instead
+    for at in (1, 2):
+        href = f"/live/album/{album}?queue={first}%2C{second}&amp;at={at}"
+        assert f'<a href="{href}" hx-post="/live/album/{album}"' in tracks
+        assert f'hx-vals=\'{{"queue": "{first},{second}", "at": {at}}}\'' in tracks
 
 
 def test_stylesheet_url_changes_with_the_file(client: TestClient):

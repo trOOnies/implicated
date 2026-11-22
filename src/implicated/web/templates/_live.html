@@ -41,7 +41,8 @@
       <h2>{{ 'Tracklist' if kind == 'album' else 'Songs' }}</h2>
       <ol class="live-list">
         {% for song in songs %}
-        <li{% if loop.index == at %} aria-current="true"{% endif %}><a href="/songs/{{ song.song.id }}">{{ song.song.title }}</a> <span class="muted">{{ song.song.duration_seconds | duration }}</span></li>
+        {# Picking a song skips Live Play to it; the link opens that point of Live Play without logging. #}
+        <li{% if loop.index == at %} aria-current="true"{% endif %}><a href="/live/{{ kind }}/{{ record_id }}?{{ {'queue': queue, 'at': loop.index} | urlencode }}" {{ step(loop.index) }} title="Play this song now">{{ song.song.title }}</a> <span class="muted">{{ song.song.duration_seconds | duration }}</span></li>
         {% endfor %}
       </ol>
     </aside>
