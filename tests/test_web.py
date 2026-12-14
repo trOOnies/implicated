@@ -2129,6 +2129,13 @@ def test_setlists_folder_follows_the_concerts(client: TestClient, client_lib: Li
     assert "📁 Setlists" in client.get("/playlists").text
     assert client_lib.get_playlist(gig.id).folder_id == setlists.id
 
+    # Deleting a setlist takes it away from its concert, unless another playlist has its name.
+    twin = client_lib.create_playlist(PlaylistIn("GIG"))
+    client.post(f"/playlists/{gig.id}/delete")
+    assert concerts.read_text() == f"date;band;Setlist\n{soon};Air;gig\n"
+    client.post(f"/playlists/{twin.id}/delete")
+    assert concerts.read_text() == f"date;band;Setlist\n{soon};Air;\n"
+
 
 def test_concert_setlists(client: TestClient, client_lib: Library, web_sample: Sample):
     concerts = client_lib.media_dir / "concerts.csv"
@@ -2187,12 +2194,19 @@ def test_concert_setlists(client: TestClient, client_lib: Library, web_sample: S
     assert "2 playlists have that name; it is the oldest" in page
     assert f'<option value="{setlist.id}" selected>' in page
 
-    # A setlist no playlist has is shown as missing; picking none takes it away.
+    # Deleting the setlist takes it away from its concerts, once no playlist has its name.
     client_lib.delete_playlist(twin.id)
+    assert concerts.read_text().count(";Roseland 2026") == 2
     client_lib.delete_playlist(setlist.id)
+    assert ";Roseland 2026" not in concerts.read_text()
+    assert concerts.read_text().splitlines()[1].endswith(";true;true;")
+
+    # A setlist written by hand that no playlist has is shown as missing; picking none takes it
+    # away.
+    concerts.write_text(concerts.read_text().replace(";true;true;\n", ";true;true;Gone\n", 1))
     page = client.get("/concerts").text
     assert "there is no playlist with that name" in page
-    assert '<option value="" selected>Roseland 2026 (missing)</option>' in page
+    assert '<option value="" selected>Gone (missing)</option>' in page
     client.post(url.format(2), data=paris | {"playlist_id": ""}, headers=htmx)
     assert concerts.read_text().splitlines()[1].endswith(";true;true;")
 

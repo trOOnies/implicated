@@ -14,7 +14,8 @@ optional. Concerts added on the page go at the end of the file, which is created
 
 A concert can have a *Setlist*: the name of a playlist holding the songs played (or to be
 played) there. The column is added the first time a concert gets one, and renaming the playlist
-renames it here too (see ``rename_setlist``).
+renames it here too (see ``rename_setlist``); deleting it takes it away from its concerts
+(see ``clear_setlist``).
 
 Tours have no dates of their own, so they are kept in ``tours.csv``, next to it, for the page to
 offer them when adding a concert::
@@ -224,6 +225,13 @@ def rename_setlist(path: str | Path, old: str, new: str) -> int:
     if changed:
         _write(path, lines)
     return changed
+
+
+def clear_setlist(path: str | Path, name: str) -> int:
+    """Take the playlist ``name`` (ignoring case) away from the concerts it is the setlist of,
+    leaving them with none; how many changed. Nothing happens without the file or its Setlist
+    column."""
+    return rename_setlist(path, name, "")
 
 
 def _for_adding(path: Path, header: tuple[str, ...]) -> tuple[list[str], str, str]:

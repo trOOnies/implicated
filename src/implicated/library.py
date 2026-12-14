@@ -14,7 +14,7 @@ from dataclasses import asdict, fields, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from implicated.concerts import CONCERTS_FILE, read_concerts
+from implicated.concerts import CONCERTS_FILE, clear_setlist, read_concerts
 from implicated.explicit import is_explicit
 from implicated.imagesize import is_square
 from implicated.lrc import TimedLine, plain_lyrics, read_lrc
@@ -2400,9 +2400,17 @@ class Library:
         return self.get_playlist(playlist_id)
 
     def delete_playlist(self, playlist_id: int) -> None:
-        cover = self._own_playlist(playlist_id, "deleted").cover
+        """Delete one of your playlists. When it was a concert's setlist, that concert is left
+        with none in ``concerts.csv``, unless another playlist still has its name (and so is now
+        the setlist)."""
+        playlist = self._own_playlist(playlist_id, "deleted")
         self._delete("playlists", playlist_id)
-        self._remove_files(self.playlist_covers_dir, [cover])
+        self._remove_files(self.playlist_covers_dir, [playlist.cover])
+        if self.media_dir is not None and playlist.name.casefold() not in self.setlist_playlists():
+            try:
+                clear_setlist(self.media_dir / CONCERTS_FILE, playlist.name)
+            except (OSError, UnicodeDecodeError):
+                pass  # the file cannot be changed: it keeps naming the playlist
 
     def set_playlist_cover_data(self, playlist_id: int, data: bytes, file_name: str) -> Playlist:
         """Make the image ``data`` (say, an upload) the playlist's own cover, its type coming

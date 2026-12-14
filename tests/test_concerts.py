@@ -5,6 +5,7 @@ import pytest
 
 from implicated.concerts import (
     add_concerts,
+    clear_setlist,
     read_concerts,
     read_tours,
     rename_setlist,
@@ -151,6 +152,13 @@ def test_setlists(tmp_path: Path):
     assert [c.setlist for c in read_concerts(path)[0]] == ["Moon Safari (Live)"] * 2
     assert rename_setlist(path, "Nothing", "Else") == 0
     assert rename_setlist(tmp_path / "missing.csv", "A", "B") == 0
+
+    # Deleting the playlist takes it away from its concerts, ignoring case.
+    assert clear_setlist(path, "moon safari (live)") == 2
+    assert [c.setlist for c in read_concerts(path)[0]] == [None, None]
+    assert path.read_bytes().endswith(b"2026-12-09;Air;true;false;\r\n2026-12-10;Air;;;\r\n")
+    assert clear_setlist(tmp_path / "missing.csv", "A") == 0
+    set_setlist(path, 2, date(2026, 12, 9), "Air", "Moon Safari (Live)")
 
     set_setlist(path, 2, date(2026, 12, 9), "Air", None)
     assert read_concerts(path)[0][0].setlist is None
