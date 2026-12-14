@@ -2844,7 +2844,8 @@ def _add_songs_context(lib: Library, playlist_id: int, params: ImmutableMultiDic
     """A playlist's Add songs form: the songs listed to add (``song_id``, with ``add`` put on
     the list and ``drop`` taken off it) and the songs matching the search ``q`` that are neither
     on that list nor in the playlist yet (none when ``q`` has under ``MIN_SEARCH`` characters
-    besides spaces)."""
+    besides spaces). Putting a song on the list clears the search's text, ready for the next
+    song; its filter tags stay."""
     playlist = found(lib.get_playlist, playlist_id)
     ids = []
     for value in [*params.getlist("song_id"), params.get("add")]:
@@ -2862,6 +2863,9 @@ def _add_songs_context(lib: Library, playlist_id: int, params: ImmutableMultiDic
                 pass  # deleted since it was listed
     # Filters are tags in the search box (``f``, one each) or typed in it, like "artist:abba".
     search = parse_song_query(params.getlist("f"), _text(params, "q"))
+    added = params.get("add") is not None
+    if added:
+        search.text = None
     q = search.text
     # Spaces do not count: "a b" is too short. Filters make any text long enough.
     too_short = bool(q) and not search.filtered and len("".join(q.split())) < MIN_SEARCH
@@ -2880,6 +2884,7 @@ def _add_songs_context(lib: Library, playlist_id: int, params: ImmutableMultiDic
         "min_search": MIN_SEARCH,
         "results": found_songs[:SONG_RESULTS],
         "result_total": len(found_songs),
+        "added": added,
         **extra,
     }
 

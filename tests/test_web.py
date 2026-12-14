@@ -1703,7 +1703,14 @@ def test_add_songs_to_a_playlist(client: TestClient, client_lib: Library, web_sa
     single = client_lib.create_song(SongIn(web_sample.artist_id, "Single"))
     listed = client.get(url, params={"q": "portishead", "add": first}).text
     assert f'name="song_id" value="{first}"' in listed and "To add (1)" in listed
-    assert 'value="portishead"' in listed  # the search stays
+    # Listing a song clears the search's text, ready for the next one, and focuses the box.
+    assert 'value="portishead"' not in listed and 'name="q" value=""' in listed
+    assert 'class="song-results"' not in listed and "autofocus" in listed  # no hits left
+    tagged = client.get(url, params={"f": "artist:portishead", "q": "mys", "add": single.id}).text
+    assert 'name="f" value="artist:portishead"' in tagged  # the filter tags stay
+    assert 'name="q" value=""' in tagged and 'class="song-results"' in tagged
+    dropped = client.get(url, params={"q": "portishead", "song_id": first, "drop": first}).text
+    assert 'value="portishead"' in dropped and "autofocus" not in dropped  # only listing clears
     listed = client.get(url, params={"song_id": first, "add": single.id}).text
     assert "To add (2)" in listed
     assert listed.index(f'value="{first}"') < listed.index(f'value="{single.id}"')

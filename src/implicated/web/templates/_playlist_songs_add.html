@@ -12,7 +12,7 @@
     <div class="search-field">
       {% for key, value in chips or [] %}{% include "_search_chip.html" %}{% endfor %}
       <input id="playlist-song-q" type="search" name="q" value="{{ q }}" autocomplete="off"
-             placeholder="Title, artist or album, then Enter" aria-describedby="playlist-song-filters">
+             placeholder="Title, artist or album, then Enter" aria-describedby="playlist-song-filters"{% if added %} autofocus{% endif %}>
     </div>
     <p id="playlist-song-filters" class="muted small">Filters: <code>artist:</code> <code>album:</code>
       <code>from:</code> <code>to:</code> <code>language:</code> <code>genre:</code> <code>stars:</code>
