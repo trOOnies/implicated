@@ -383,7 +383,7 @@ def test_pages_show_members_and_covers(tmp_path: Path, info: Path):
     import_dir(lib, info)
     mcr = lib.find_artist("My Chemical Romance")
     album = lib.find_album(mcr.id, "Danger Days")
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1")
 
     page = client.get(f"/artists/{mcr.id}").text
     assert "Frank Iero" in page and "2002–" in page and "2004–2010" in page

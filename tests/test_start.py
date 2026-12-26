@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from implicated.web import __main__ as web
-from implicated.web import shutdown
+from implicated.web import security, shutdown
 
 
 @pytest.fixture
@@ -143,6 +143,21 @@ def test_who_has_the_port(running):
     assert web.port_owner("127.0.0.1", running(None)) == "other"
 
 
+def test_a_program_that_is_not_a_web_server_has_the_port():
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+
+        def greet() -> None:
+            for _ in range(2):  # the first connection only checks that somebody answers
+                connection, _address = listener.accept()
+                with connection:
+                    connection.sendall(b"220 mail.example ready\r\n")
+
+        greeter = threading.Thread(target=greet, daemon=True)
+        greeter.start()
+        assert web.port_owner("127.0.0.1", listener.getsockname()[1]) == "other"
+        greeter.join(timeout=5)
+
+
 def test_the_api_title_is_the_one_looked_for(client):
     assert client.get("/openapi.json").json()["info"]["title"] == "implicated"
 
@@ -206,3 +221,11 @@ def test_browser_url(host, url):
 )
 def test_static_files_have_their_content_type(client, name, content_type):
     assert client.get(f"/static/{name}").headers["content-type"].startswith(content_type)
+
+
+@pytest.mark.parametrize(("host", "noted"), [("0.0.0.0", True), ("192.168.1.20", False)])
+def test_other_addresses(new_folder, monkeypatch, capsys, host, noted):
+    monkeypatch.setattr(web, "serve", lambda host, port: None)
+    web.main(["--host", host])
+    assert ("IMPLICATED_ALLOWED_HOSTS" in capsys.readouterr().out) == noted
+    assert (host in security.allowed_hosts()) != noted

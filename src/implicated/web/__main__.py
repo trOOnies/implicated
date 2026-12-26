@@ -13,10 +13,12 @@ import time
 import urllib.request
 import webbrowser
 from collections.abc import Callable
+from http.client import HTTPException
 
 import uvicorn
 
 from implicated.web import create_app
+from implicated.web.security import ALLOWED_HOSTS_ENV, HOST_ENV, WILDCARD_BINDS
 from implicated.web.shutdown import SERVER_PID
 
 WAIT_FOR_SERVER_S = 60  # how long --open waits for the server before giving up
@@ -51,7 +53,7 @@ def port_owner(host: str, port: int) -> str | None:
     try:
         with urllib.request.urlopen(f"{browser_url(host, port)}/openapi.json", timeout=5) as res:
             title = json.load(res).get("info", {}).get("title")
-    except (OSError, ValueError, AttributeError):  # urllib's errors are OSErrors
+    except (OSError, ValueError, AttributeError, HTTPException):  # not a web server, or not ours
         return "other"
     return "implicated" if title == "implicated" else "other"
 
@@ -114,6 +116,13 @@ def main(argv: list[str] | None = None) -> None:
             f"Start implicated on another one, e.g. with --port {args.port + 1}."
         )
 
+    os.environ[HOST_ENV] = args.host  # a name the app answers to
+    if args.host in WILDCARD_BINDS and not os.environ.get(ALLOWED_HOSTS_ENV):
+        print(
+            "Note: other devices can reach this address, but implicated only answers to this\n"
+            "computer's own names. To open it from them, list the names or addresses you'll use\n"
+            f"in {ALLOWED_HOSTS_ENV}, separated by commas."
+        )
     if args.open:
         open_when_up(url, lambda: answers(args.host, args.port))
     print(f"implicated runs at {url} while this window is open.")

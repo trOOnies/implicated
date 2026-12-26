@@ -583,7 +583,7 @@ def test_help_page_and_layout(client: TestClient):
     assert page.status_code == 200
     assert "Importing from files" in page.text
     assert "does not host, upload or ship any copyrighted" in page.text
-    assert 'class="help-logo" src="http://testserver/static/favicon.svg"' in page.text
+    assert 'class="help-logo" src="http://127.0.0.1/static/favicon.svg"' in page.text
     assert 'href="/help" aria-current="page"' in page.text
     assert 'href="/docs" target="_blank" rel="noopener">API</a>' in page.text
     assert "© 2026 Implicated by trOOnies" in page.text

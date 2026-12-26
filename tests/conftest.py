@@ -7,12 +7,22 @@ from fastapi.testclient import TestClient
 from implicated.library import Library
 from implicated.models import AlbumIn, ArtistIn, SongIn
 from implicated.web import create_app
+from implicated.web.security import ALLOWED_HOSTS_ENV, HOST_ENV
+
+LOCAL = "http://127.0.0.1"  # the test client's own host name isn't one implicated answers to
 
 
 @pytest.fixture(autouse=True)
 def no_info_import(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep ``create_app`` away from the developer's own ``info/`` inbox: give it an empty one."""
     monkeypatch.setenv("IMPLICATED_INFO", str(tmp_path / "app-info"))
+
+
+@pytest.fixture(autouse=True)
+def only_local_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Answer to this computer's names only, and undo what ``main`` sets after each test."""
+    monkeypatch.setenv(HOST_ENV, "")
+    monkeypatch.setenv(ALLOWED_HOSTS_ENV, "")
 
 
 @pytest.fixture
@@ -22,7 +32,7 @@ def lib(tmp_path: Path) -> Library:
 
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
-    return TestClient(create_app(tmp_path / "local" / "implicated.db"))
+    return TestClient(create_app(tmp_path / "local" / "implicated.db"), base_url=LOCAL)
 
 
 @pytest.fixture

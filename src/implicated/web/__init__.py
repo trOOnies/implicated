@@ -13,6 +13,7 @@ from implicated import __version__
 from implicated.api import TAGS as api_tags
 from implicated.api import router as api_router
 from implicated.library import Library
+from implicated.web.security import keep_other_sites_out
 from implicated.web.views import router as views_router
 
 HERE = Path(__file__).parent
@@ -47,4 +48,5 @@ def create_app(db_path: str | Path | None = None, info_dir: str | Path | None = 
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     app.include_router(api_router)
     app.include_router(views_router)
+    keep_other_sites_out(app)
     return app

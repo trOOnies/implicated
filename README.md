@@ -71,6 +71,11 @@ Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/do
 `make`, run `implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
 `--port`).
 
+implicated has no login, so it only answers to this computer's own names (`localhost`, `127.0.0.1`,
+`::1`) and its `--host`, and refuses requests that other web sites start. To open it from another
+device, with `--host 0.0.0.0`, list the names or addresses you'll use in `IMPLICATED_ALLOWED_HOSTS`
+(comma-separated, or `*` for any): anyone who can reach it can then read and change your library.
+
 ### Both on the same computer
 
 A copy on Windows and one in WSL each have **their own library**. To move it from one to the
