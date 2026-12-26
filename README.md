@@ -21,19 +21,76 @@ what you've played. It is not a music player or a music store.
 
 ## 🚀 Quick start
 
+### Windows
+
+No WSL, Docker or `make` needed.
+
+1. **Install Git and Python**, once (skip this if you have them). Open **PowerShell** and run:
+
+   ```powershell
+   winget install Git.Git Python.Python.3.13
+   ```
+
+2. **Get implicated.** Close PowerShell and open it again. It starts in your user folder, a good
+   place for implicated (avoid *Documents* if OneDrive syncs it). Run:
+
+   ```powershell
+   git clone https://github.com/trOOnies/implicated.git
+   ```
+
+3. **Start it.** In the new `implicated` folder, double-click **`Start implicated.bat`**. The
+   first time it installs implicated (a minute or so). Then implicated opens in your browser.
+
+Leave the black window open while you use implicated: the door button 🚪, at the top right of the
+app, stops implicated and closes the window.
+
+- **Next time**, just double-click `Start implicated.bat`. For a shortcut on the desktop,
+  right-click it and pick *Send to* > *Desktop (create shortcut)*.
+- **To update**, close implicated and double-click **`Update implicated.bat`**.
+- **If another program uses its port**, `Start implicated.bat` says so: start it from PowerShell,
+  in the `implicated` folder, with `& '.\Start implicated.bat' --port 8001`.
+- **To look around with demo data**, run `.venv\Scripts\python -m implicated.seed` in the
+  `implicated` folder, after the first start. It adds the demo artists to your library.
+- **Your data** is in the `local` and `info` folders inside `implicated`. Updates don't touch
+  them, but **deleting the `implicated` folder deletes your data**: download a backup from the
+  **Import** page now and then.
+
+The `make` commands below only run other ones, listed in the `Makefile`: on Windows, run those
+from PowerShell, in the `implicated` folder, with `.venv\Scripts\python` for `$(PYTHON)`.
+
+### Linux (and WSL)
+
 ```sh
+python3 -m venv .venv && source .venv/bin/activate
 make install   # pip install -e ".[dev]"
 make seed      # optional: demo artists, albums, songs and plays
-make serve     # http://127.0.0.1:8000
-make test      # run the tests with coverage
+make serve     # http://127.0.0.1:8000 (restarts when the code changes)
 ```
 
-Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/docs`**.
+Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/docs`**. Without
+`make`, run `implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
+`--port`).
+
+### Both on the same computer
+
+A copy on Windows and one in WSL each have **their own library**. To move it from one to the
+other, download a **backup** on the Import page of the first and [restore it](#-backups-and-exports)
+in the second. Don't make both use the same database file: SQLite can't share it safely between
+Windows and WSL.
+
+Windows also sees what runs in WSL: if the WSL copy is already running on the same port,
+`Start implicated.bat` opens that one. Use another port to run both at once.
+
+### Tests
+
+`make test` runs them with coverage, and `make lint` runs ruff. GitHub Actions runs both on Linux
+and Windows, with Python 3.10 and 3.13 (`.github/workflows/tests.yml`). The `.bat` files are
+checked out with Windows line endings, which `cmd` needs, whatever the system (`.gitattributes`).
+
+## 🧭 What's inside
 
 > [!TIP]
 > Click the **implicated logo** at the top left, from any page, to get back to your Overview.
-
-## 🧭 What's inside
 
 | Page | What you can do there |
 | --- | --- |
@@ -51,8 +108,8 @@ Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/do
 
 > [!NOTE]
 > The door button 🚪 at the top right stops the app. After you confirm, it closes the window (when
-> the browser allows it; otherwise it says the app stopped) and shuts the `make serve` server down
-> gracefully, reloader included. Everything is saved as you go, so **nothing is lost**.
+> the browser allows it; otherwise it says the app stopped) and shuts the server down
+> gracefully, the reloader of `make serve` included. Everything is saved as you go, so **nothing is lost**.
 
 ## 🗂️ Where your data lives
 
@@ -127,7 +184,7 @@ info/
 
 | | What's in it | How |
 | --- | --- | --- |
-| 💾 **Backup** | `local/`, exactly: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped) puts it back, after zipping what was there |
+| 💾 **Backup** | `local/`, exactly: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
 | 📤 **Export** | The library as an **inbox**: YAML with a `uid` on every record, covers, artist pictures (not the saved Pictures: only backups keep those), lyrics, tabs, concerts and `userdata.json` | *Download an export*, or `make export [FILE=...] [OWNER=...]`. Upload it on the Import page, here or in a fresh library, to rebuild it, or unzip it to edit by hand |
 
 Exporting and importing an export gives back the same export. Songs without an album have no place
@@ -138,7 +195,9 @@ in `albums.yaml`, so exports leave them out (with a warning).
 ### 📝 Lyrics
 
 Lyrics files are named after the song, with `/` turned into `_` and the characters Windows refuses
-in file names (`<>:"\|?*`) left out, so `S/C/A/R/E/C/R/O/W` is `S_C_A_R_E_C_R_O_W.txt`.
+in file names (`<>:"\|?*`) left out, so `S/C/A/R/E/C/R/O/W` is `S_C_A_R_E_C_R_O_W.txt`. New
+artists' folders follow the same rules (`Therapy?` is in `Therapy`), and those already named
+otherwise are still used.
 
 - 📄 **Every song has a lyrics file** in `local/bands/<artist>/songs/`: the import, the Add song
   forms and the API create an empty one when it is missing, renaming a song renames its file, and
