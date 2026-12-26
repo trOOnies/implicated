@@ -38,7 +38,7 @@ def test_archive_moves_everything_and_empties_the_inbox(tmp_path: Path):
     assert inbox.list_files(info) == []
     assert inbox.archive(info) is None  # nothing left to archive
 
-    fill(info, {"tours.csv": "band;tour\n"})
+    fill(info, {"tours.csv": "band;tour"})
     second = inbox.archive(info, now=when)  # same second: a name of its own
     assert second.name == "2026-11-04T153000-2"
     archives = inbox.list_archives(info)
@@ -46,7 +46,7 @@ def test_archive_moves_everything_and_empties_the_inbox(tmp_path: Path):
         ("2026-11-04T153000-2", 1),
         ("2026-11-04T153000", 3),
     ]
-    assert archives[0].size == len("band;tour\n")
+    assert archives[0].size == len("band;tour")
 
 
 def test_delete_archives(tmp_path: Path):

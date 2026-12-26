@@ -315,14 +315,16 @@ def test_reimport_with_other_dashes_renames(lib: Library, info: Path):
     albums = info / "bands" / "My Chemical Romance" / "albums.yaml"
     albums.write_text(
         albums.read_text()
-        + "Conventional Weapons \u2013 Part 1:\n  songs:\n  - name: Boy Division \u2014 Demo\n"
+        + "Conventional Weapons \u2013 Part 1:\n  songs:\n  - name: Boy Division \u2014 Demo\n",
+        encoding="utf-8",
     )
     import_dir(lib, info)
     mcr = lib.find_artist("My Chemical Romance")
     weapons = lib.find_album(mcr.id, "Conventional Weapons - Part 1")
     song = lib.find_song(mcr.id, weapons.id, "boy division - demo")
     lib.set_rating("album", weapons.id, 4)
-    albums.write_text(albums.read_text().replace("\u2013", "-").replace("\u2014", "-"))
+    text = albums.read_text(encoding="utf-8")
+    albums.write_text(text.replace("\u2013", "-").replace("\u2014", "-"), encoding="utf-8")
 
     report = import_dir(lib, info)
     assert report.created == {"artists": 0, "albums": 0, "songs": 0}

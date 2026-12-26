@@ -11,6 +11,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 ALBUM_KINDS = ("album", "ep", "single", "live", "compilation")
@@ -531,6 +532,21 @@ def lyrics_file_name(title: str) -> str:
     """The name of the text file holding a song's lyrics, valid on Linux, macOS and Windows:
     ``/`` becomes ``_`` and the characters Windows refuses are left out."""
     return NOT_IN_FILE_NAMES.sub("", SLASHES.sub("_", title)).strip() + ".txt"
+
+
+def folder_name(artist: str) -> str:
+    """The name of an artist's folder, valid on Linux, macOS and Windows, by the rules of
+    ``lyrics_file_name``. Windows also drops the dots at the end, so they are left out."""
+    return NOT_IN_FILE_NAMES.sub("", SLASHES.sub("_", artist)).strip().rstrip(". ") or "_"
+
+
+def folder_names(artist: str) -> list[str]:
+    """The names an artist's folder may have, in the order to look for them: the artist's own,
+    as folders were first named (when it is one inside the folder of all), or ``folder_name``."""
+    path = Path(artist)
+    # Windows drops the dots at the end of a name: one of only dots is the folder of all.
+    outside = path.anchor or not path.parts or any(not part.strip(". ") for part in path.parts)
+    return [folder_name(artist)] if outside else [artist, folder_name(artist)]
 
 
 def validate_rating(rating: int | None) -> None:

@@ -49,7 +49,8 @@ def full_library(root: Path) -> Library:
     lib.add_to_playlist(road.id, [s2.id])
     (root / "concerts.csv").write_text(
         "date;band;tour;country;city;Want to go;Going\n"
-        "2026-12-09;Portishead;;UK;Bristol;true;true\n"
+        "2026-12-09;Portishead;;UK;Bristol;true;true\n",
+        newline="\n",
     )
     return lib
 

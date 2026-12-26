@@ -1364,7 +1364,7 @@ def test_timed_lyrics(files_lib: Library, lib: Library, sample: Sample):
 
     text.write_text("")
     lrc.write_bytes(b"\xff\xfe")
-    with pytest.raises(ValueError, match="mysterons.lrc is not UTF-8"):
+    with pytest.raises(ValueError, match="(?i)mysterons.lrc is not UTF-8"):
         files_lib.reload_lyrics(song_id)
     lrc.unlink()
     assert files_lib.reload_lyrics(song_id).lyrics is None

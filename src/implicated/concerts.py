@@ -79,7 +79,13 @@ def _write(path: Path, lines: list[str]) -> None:
     bom = "\ufeff" if path.is_file() and path.read_bytes().startswith(b"\xef\xbb\xbf") else ""
     temp = path.with_name(f".{path.name}.tmp")
     temp.write_text(bom + "".join(lines), encoding="utf-8", newline="")
-    os.replace(temp, path)
+    try:
+        os.replace(temp, path)
+    except PermissionError:  # Windows, while a program like Excel has the file open
+        temp.unlink(missing_ok=True)
+        raise PermissionError(
+            f"{path.name} is open in another program: close it there and try again"
+        ) from None
 
 
 def read_concerts(path: str | Path) -> tuple[list[Concert], list[str]]:

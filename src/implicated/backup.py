@@ -36,7 +36,7 @@ from implicated.concerts import CONCERTS_FILE, TOURS_FILE
 from implicated.importer import USERDATA_FILE
 from implicated.inbox import _safe_parts
 from implicated.library import Library
-from implicated.models import lyrics_file_name
+from implicated.models import folder_name, lyrics_file_name
 from implicated.userdata import export_data
 
 BACKUP_FORMAT = "implicated-backup"
@@ -229,6 +229,8 @@ def write_export(lib: Library, target: str | Path, owner: str | None = None) -> 
             report.files += 1
 
         bands = []
+        # Folders any system can have, unless two artists would get the same one.
+        folders = {artist["name"].casefold() for artist in artists}
         for artist in artists:
             name = artist["name"]
             members = [
@@ -262,7 +264,12 @@ def write_export(lib: Library, target: str | Path, owner: str | None = None) -> 
                 report.warnings.append(f"{name}: its albums and files are left out, the name "
                                        "cannot be a folder")  # fmt: skip
                 continue
-            folder = f"bands/{name}"
+            safe = folder_name(name)
+            if safe != name and safe.casefold() not in folders:
+                folders.add(safe.casefold())
+                folder = f"bands/{safe}"
+            else:
+                folder = f"bands/{name}"
             if artist["image"] and (lib.images_dir / artist["image"]).is_file():
                 add(
                     f"{folder}/band{Path(artist['image']).suffix}", lib.images_dir / artist["image"]
@@ -348,7 +355,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.action == "restore":
             if not args.file:
-                sys.exit("restore needs the backup file: make restore FILE=...")
+                sys.exit("restore needs the backup file: python -m implicated.backup restore FILE")
             saved = restore(args.file, db)
             print(f"Restored {args.file} into {db.parent}")
             if saved:

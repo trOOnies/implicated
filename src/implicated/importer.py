@@ -104,6 +104,7 @@ from implicated.models import (
     MemberIn,
     Song,
     SongIn,
+    folder_names,
     lyrics_file_name,
     validate_formed_year,
     validate_wiki,
@@ -400,7 +401,8 @@ def _import_bands(lib: Library, info_dir: Path, raw: object, report: Report) -> 
             report.warnings.append(f"bands.yaml band #{i + 1}: skipped, it has no name")
             continue
         artist_id = _import_artist(lib, data, report)
-        band_dir = info_dir / "bands" / name
+        folders = [info_dir / "bands" / folder for folder in folder_names(name)]
+        band_dir = next((folder for folder in folders if folder.is_dir()), folders[0])
         _import_image(lib, artist_id, band_dir, report)
         albums_file = band_dir / "albums.yaml"
         if albums_file.is_file():
@@ -409,7 +411,7 @@ def _import_bands(lib: Library, info_dir: Path, raw: object, report: Report) -> 
                 raise ValueError(f"{albums_file}: expected album titles mapped to their data")
             _import_albums(lib, artist_id, albums, band_dir, report)
         else:
-            report.warnings.append(f"{name}: no {albums_file.relative_to(info_dir)}")
+            report.warnings.append(f"{name}: no {albums_file.relative_to(info_dir).as_posix()}")
 
 
 def _uid(data: dict) -> str | None:

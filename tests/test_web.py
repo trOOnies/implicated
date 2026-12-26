@@ -496,7 +496,7 @@ def test_song_page(client: TestClient, client_lib: Library, web_sample: Sample):
     song_id = web_sample.song_ids[0]
     page = client.get(f"/songs/{song_id}").text
     assert "Mysterons" in page and "track 1 of" in page and "Dummy" in page
-    assert "No lyrics yet" in page and "bands/Portishead/songs/Mysterons.txt" in page
+    assert "No lyrics yet" in page and str(Path("bands/Portishead/songs/Mysterons.txt")) in page
 
     lyrics_file = client_lib.lyrics_path(song_id)
     assert lyrics_file.read_text() == ""  # made along with the song
@@ -1433,7 +1433,7 @@ def test_help_icons_lead_to_help_entries_that_exist(client: TestClient):
         re.match(r"""'([\w-]*)'(?:,\s*'([\w-]+)')?""", call).groups()
         for path in templates.rglob("*.html")
         if path.name != "_icons.html"
-        for call in re.findall(r"help_link\((.*?)\)", path.read_text())
+        for call in re.findall(r"help_link\((.*?)\)", path.read_text(encoding="utf-8"))
     ]
     for page in ("tier-lists", "albums", "artists", "songs", "playlists", "budget", "concerts"):
         assert (page, None) in calls, page  # by a page's heading, the top of its Help page

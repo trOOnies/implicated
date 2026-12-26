@@ -67,6 +67,8 @@ from implicated.models import (
     Tier,
     TierList,
     TierRow,
+    folder_name,
+    folder_names,
     lyrics_file_name,
     shop_link,
     validate_formed_year,
@@ -921,15 +923,15 @@ class Library:
                    WHERE id = :id""",
                 {**self._artist_values(data), "id": artist_id},
             )
-            others = conn.execute(
-                "SELECT 1 FROM artists WHERE id != ? AND name = ? COLLATE NOCASE",
-                (artist_id, old_name),
-            ).fetchone()
+            rows = conn.execute("SELECT name FROM artists WHERE id != ?", (artist_id,)).fetchall()
+        # Names that only differ in what a folder's name leaves out share the folder.
+        old_folder = folder_name(old_name).casefold()
+        shared = any(folder_name(name).casefold() == old_folder for (name,) in rows)
         artist = self.get_artist(artist_id)
         if artist.name != old_name and not self.dry:
             # A renamed artist takes its lyrics and tabs along (copies, if another artist still
-            # has the old name).
-            self._move_artist_folder(old_name, artist.name, copy=others is not None)
+            # has the old folder).
+            self._move_artist_folder(old_name, artist.name, copy=shared)
         return artist
 
     def artist_folder(self, name: str) -> Path | None:
@@ -937,7 +939,7 @@ class Library:
         if self.media_dir is None:
             return None
         bands = self.media_dir / "bands"
-        return _find_file(bands, [name]) or bands / name
+        return _find_file(bands, folder_names(name)) or bands / folder_name(name)
 
     def _move_artist_folder(self, old_name: str, new_name: str, copy: bool) -> None:
         old, new = self.artist_folder(old_name), self.artist_folder(new_name)

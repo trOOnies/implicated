@@ -10,11 +10,14 @@ unpacked into it.
 from __future__ import annotations
 
 import io
+import os
 import shutil
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath
+
+from implicated.models import NOT_IN_FILE_NAMES
 
 ARCHIVE = "archive"
 # Archive names are when the import was accepted, without the colons Windows refuses.
@@ -110,12 +113,15 @@ def delete_all_archives(info_dir: str | Path) -> int:
 
 def _safe_parts(name: str) -> tuple[str, ...] | None:
     """The folders and file name of a zip entry, or ``None`` for one that would land outside
-    the inbox (absolute, ``..``, a drive) or is a folder."""
+    the inbox (absolute, ``..``, a drive) or is a folder. On Windows, without the characters it
+    refuses in names, which a zip made on Linux may have."""
     if name.endswith("/") or "\\" in name:
         return None
     path = PurePosixPath(name)
     if path.is_absolute() or any(part in ("", ".", "..") or ":" in part for part in path.parts):
         return None
+    if os.name == "nt":
+        return tuple(NOT_IN_FILE_NAMES.sub("", part).strip() or "_" for part in path.parts)
     return path.parts
 
 
