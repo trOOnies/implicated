@@ -1,12 +1,15 @@
-"""Stopping the server from the page, with the header's exit button."""
+"""Stopping the server from the page, with the header's exit button.
+
+``implicated.web.__main__`` sets ``app.state.stop``, which the button uses instead of the signal
+here, except with ``--reload``: there the reloader, another process, is the one to stop."""
 
 from __future__ import annotations
 
 import os
 import signal
 
-# Set by ``python -m implicated.web`` to its own process id. With ``--reload`` the app runs in a
-# worker process that uvicorn's reloader (that first process) starts, and stopping only the
+# Set by ``python -m implicated.web --reload`` to its own process id. The app runs in a worker
+# process that uvicorn's reloader (that first process) starts, and stopping only the
 # worker would leave the reloader running.
 SERVER_PID = "IMPLICATED_SERVER_PID"
 

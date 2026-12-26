@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 import os
 from pathlib import Path
 
@@ -17,6 +18,17 @@ from implicated.web.views import router as views_router
 HERE = Path(__file__).parent
 DEFAULT_DB = "local/implicated.db"
 DEFAULT_INFO = "info"
+
+# Windows takes these from its registry, where some are missing and other programs may have
+# changed the rest. Browsers refuse a stylesheet, a script or an SVG that comes as plain text.
+for suffix, media_type in {
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".svg": "image/svg+xml",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+}.items():
+    mimetypes.add_type(media_type, suffix)
 
 
 def create_app(db_path: str | Path | None = None, info_dir: str | Path | None = None) -> FastAPI:

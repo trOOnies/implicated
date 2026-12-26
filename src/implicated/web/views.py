@@ -859,7 +859,8 @@ def exit_app(request: Request):
     # The logo goes in the page itself: the server may be gone before it could be fetched.
     logo = (Path(__file__).parent / "static" / "favicon.svg").read_text(encoding="utf-8")
     response = render(request, "_goodbye.html", logo=Markup(logo))
-    response.background = BackgroundTask(shutdown.stop)  # once the page has its answer
+    stop = getattr(request.app.state, "stop", None) or shutdown.stop
+    response.background = BackgroundTask(stop)  # once the page has its answer
     return response
 
 

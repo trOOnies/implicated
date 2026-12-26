@@ -31,6 +31,7 @@ def test_seed_cli(tmp_path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.Capt
 def test_serve_cli(monkeypatch: pytest.MonkeyPatch):
     calls = []
     monkeypatch.setattr(web_main.uvicorn, "run", lambda *args, **kwargs: calls.append(kwargs))
+    monkeypatch.setattr(web_main, "port_owner", lambda host, port: None)
     monkeypatch.setattr(sys, "argv", ["implicated.web", "--port", "9000", "--reload"])
     monkeypatch.setenv(SERVER_PID, "")  # undone after the test
     web_main.main()
@@ -45,7 +46,8 @@ def test_serve_cli_exits_quietly_once_stopped(monkeypatch: pytest.MonkeyPatch):
         raise KeyboardInterrupt  # uvicorn raising the exit button's signal again
 
     monkeypatch.setattr(web_main.uvicorn, "run", stopped)
-    monkeypatch.setattr(sys, "argv", ["implicated.web"])
+    monkeypatch.setattr(web_main, "port_owner", lambda host, port: None)
+    monkeypatch.setattr(sys, "argv", ["implicated.web", "--reload"])
     monkeypatch.setenv(SERVER_PID, "")
     web_main.main()
 
