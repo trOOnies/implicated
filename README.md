@@ -196,10 +196,10 @@ info/
 Exporting and importing an export gives back the same export. Songs without an album have no place
 in `albums.yaml`, so exports leave them out (with a warning).
 
-**Daily copies**: when it closes, implicated also copies the database to
-`local/backups/implicated-YYYY-MM-DD.db`, and keeps the last 14 days you used it. Leave with the
-door button or Ctrl+C: closing the window instead may skip that day's copy. They only hold the
-database, not the covers, pictures, lyrics, tabs, concerts or friends, and they are on the same
+**Daily copies**: each day you use it, implicated also copies the database to
+`local/backups/implicated-YYYY-MM-DD.db` when it first starts, and again when it closes, and keeps
+the last 14 days. Leave with the door button or Ctrl+C: closing the window instead may leave that
+day's copy without what you did since the start. They only hold the database, not the covers, pictures, lyrics, tabs, concerts or friends, and they are on the same
 disk, so download a backup now and then too. To go back to one, stop the app and put it in place
 of `local/implicated.db`. Restoring a backup keeps them.
 

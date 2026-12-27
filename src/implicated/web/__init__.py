@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from implicated import __version__
 from implicated.api import TAGS as api_tags
 from implicated.api import router as api_router
-from implicated.daily_backup import back_up_on_closing
+from implicated.daily_backup import back_up_on_closing, back_up_on_starting
 from implicated.library import Library
 from implicated.web.security import keep_other_sites_out
 from implicated.web.views import router as views_router
@@ -45,6 +45,7 @@ def create_app(db_path: str | Path | None = None, info_dir: str | Path | None = 
     db_path = Path(db_path or os.environ.get("IMPLICATED_DB", DEFAULT_DB))
     info_dir = Path(info_dir or os.environ.get("IMPLICATED_INFO", DEFAULT_INFO))
     info_dir.mkdir(parents=True, exist_ok=True)
+    back_up_on_starting(db_path)  # before Library opens it, and upgrades it if needed
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

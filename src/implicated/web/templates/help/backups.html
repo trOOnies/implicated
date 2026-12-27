@@ -12,9 +12,9 @@
     <code>.venv\Scripts\python -m implicated.backup restore FILE</code>. It zips what was there first.</p>
 
     <h3 id="daily">🕰️ Daily copies</h3>
-    <p>When it closes, the app also copies the database to <code>local/backups/</code>, and keeps
-    the last 14 days you used it. Leave with the door button: closing the window instead may skip
-    that day's copy.</p>
+    <p>Each day you use it, the app also copies the database to <code>local/backups/</code> when it
+    first starts, and again when it closes, and keeps the last 14 days. Leave with the door button:
+    closing the window instead may leave that day's copy without what you did since the start.</p>
     <p>To go back to one, stop the app and put it in place of <code>local/implicated.db</code>.
     They only hold the database, not the covers, pictures, lyrics, tabs, concerts or friends' files,
     and they are on the same disk, so download a backup now and then too.</p>
