@@ -130,6 +130,7 @@ prepare by hand, imported when you say so.
 | 📸 Pictures you saved of artists | `local/pictures/`, next to the library | |
 | 📝 Lyrics, timed lyrics, tabs | `local/bands/<artist>/songs/` and `tabs/` | |
 | 🎟️ Concerts and tours | `local/concerts.csv`, `local/tours.csv` | |
+| 🕰️ Daily copies of the library | `local/backups/`, next to the library | |
 | 📥 The inbox, and its archives | `info/` and `info/archive/` (git-ignored) | `IMPLICATED_INFO` |
 
 > [!TIP]
@@ -189,11 +190,18 @@ info/
 
 | | What's in it | How |
 | --- | --- | --- |
-| 💾 **Backup** | `local/`, exactly: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
+| 💾 **Backup** | `local/`, exactly, but for the daily copies: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
 | 📤 **Export** | The library as an **inbox**: YAML with a `uid` on every record, covers, artist pictures (not the saved Pictures: only backups keep those), lyrics, tabs, concerts and `userdata.json` | *Download an export*, or `make export [FILE=...] [OWNER=...]`. Upload it on the Import page, here or in a fresh library, to rebuild it, or unzip it to edit by hand |
 
 Exporting and importing an export gives back the same export. Songs without an album have no place
 in `albums.yaml`, so exports leave them out (with a warning).
+
+**Daily copies**: when it closes, implicated also copies the database to
+`local/backups/implicated-YYYY-MM-DD.db`, and keeps the last 14 days you used it. Leave with the
+door button or Ctrl+C: closing the window instead may skip that day's copy. They only hold the
+database, not the covers, pictures, lyrics, tabs, concerts or friends, and they are on the same
+disk, so download a backup now and then too. To go back to one, stop the app and put it in place
+of `local/implicated.db`. Restoring a backup keeps them.
 
 ## 🎸 Lyrics and tabs
 
@@ -461,6 +469,7 @@ file under the same name replaces the old one, and *Forget* removes it.
 | `src/implicated/importer.py` | Inbox importer (with preview) for artists, members, albums, songs, covers, lyrics, tabs and CSVs |
 | `src/implicated/inbox.py` | The inbox: uploads, archives of accepted imports |
 | `src/implicated/backup.py` | Backup and restore of `local/`, and exports in the inbox format |
+| `src/implicated/daily_backup.py` | The daily copies of the database |
 | `src/implicated/migrate.py` | One-time move of an older `info/`'s lyrics, tabs and concerts into `local/` |
 | `src/implicated/concerts.py` | Reads and updates `concerts.csv` for the Concerts page |
 | `src/implicated/userdata.py` | Exports your own data to a JSON file and imports it back |

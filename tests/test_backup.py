@@ -1,12 +1,14 @@
 import json
 import zipfile
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 import pytest
 import yaml
 
 from implicated import backup, inbox
+from implicated.daily_backup import daily_backup
 from implicated.importer import accept
 from implicated.library import Library
 from implicated.models import AlbumIn, ArtistIn, MemberIn, PlaylistIn, SongIn
@@ -81,6 +83,18 @@ def test_backup_and_restore(tmp_path: Path):
     with pytest.raises(ValueError, match="out of the library folder"):
         backup.write_backup(again, tmp_path / "local" / "inside.zip")
         backup.restore(tmp_path / "local" / "inside.zip", lib.path)
+
+
+def test_the_daily_copies_stay_out_of_backups_and_survive_a_restore(tmp_path: Path):
+    lib = full_library(tmp_path / "local")
+    copy = daily_backup(lib.path, date(2026, 12, 27))
+    target = backup.write_backup(lib, tmp_path / "b.zip")
+    with zipfile.ZipFile(target) as z:
+        assert not [name for name in z.namelist() if "2026-12-27" in name]
+    kept = copy.read_bytes()
+    backup.restore(target, lib.path)
+    assert copy.read_bytes() == kept
+    assert Library(lib.path, lib.media_dir).find_artist("Portishead")
 
 
 def snapshot(lib: Library, tmp_path: Path, name: str) -> dict[str, object]:

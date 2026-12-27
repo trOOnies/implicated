@@ -6,6 +6,7 @@ all with ``--db path``.
 * **Backup**: an exact copy of the library folder (``local/``): a consistent snapshot of the
   database, the covers, artist pictures, lyrics, tabs, concerts and friends' files, plus a
   ``manifest.json``. ``restore`` puts it back as it was, after backing up what is there now.
+  The daily copies of the database (see ``implicated.daily_backup``) are left out, and stay.
   Use it to move to another computer or to undo a mistake.
 * **Export**: the library written out as an **inbox** (see ``implicated.importer``):
   ``bands.yaml`` and every ``albums.yaml`` with a ``uid`` on each record, the covers, pictures,
@@ -33,6 +34,7 @@ import yaml
 
 from implicated import __version__
 from implicated.concerts import CONCERTS_FILE, TOURS_FILE
+from implicated.daily_backup import FOLDER as DAILY_COPIES
 from implicated.importer import USERDATA_FILE
 from implicated.inbox import _safe_parts
 from implicated.library import Library
@@ -93,8 +95,11 @@ def write_backup(lib: Library, target: str | Path) -> Path:
             z.writestr(MANIFEST, json.dumps(manifest, indent=2))
             z.write(snapshot, lib.path.name)
             for path in sorted(root.rglob("*")):
+                inside = path.relative_to(root)
+                if inside.parts[0] == DAILY_COPIES:
+                    continue
                 if path.is_file() and not _is_database(path, lib.path) and path != target:
-                    z.write(path, path.relative_to(root).as_posix())
+                    z.write(path, inside.as_posix())
     return target
 
 
@@ -137,6 +142,8 @@ def restore(source: str | Path, db: str | Path) -> Path | None:
             entries.append((info, parts))
         if root.exists():
             for path in root.iterdir():
+                if path.name == DAILY_COPIES:
+                    continue
                 shutil.rmtree(path) if path.is_dir() else path.unlink()
         root.mkdir(parents=True, exist_ok=True)
         for info, parts in entries:

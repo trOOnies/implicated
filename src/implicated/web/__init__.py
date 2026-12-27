@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import mimetypes
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -12,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from implicated import __version__
 from implicated.api import TAGS as api_tags
 from implicated.api import router as api_router
+from implicated.daily_backup import back_up_on_closing
 from implicated.library import Library
 from implicated.web.security import keep_other_sites_out
 from implicated.web.views import router as views_router
@@ -42,7 +45,13 @@ def create_app(db_path: str | Path | None = None, info_dir: str | Path | None = 
     db_path = Path(db_path or os.environ.get("IMPLICATED_DB", DEFAULT_DB))
     info_dir = Path(info_dir or os.environ.get("IMPLICATED_INFO", DEFAULT_INFO))
     info_dir.mkdir(parents=True, exist_ok=True)
-    app = FastAPI(title="implicated", version=__version__, openapi_tags=api_tags)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        yield
+        back_up_on_closing(db_path)
+
+    app = FastAPI(title="implicated", version=__version__, openapi_tags=api_tags, lifespan=lifespan)
     app.state.library = Library(db_path, db_path.parent)
     app.state.info_dir = info_dir
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
