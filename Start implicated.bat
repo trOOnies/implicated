@@ -2,7 +2,7 @@
 rem Start implicated: double-click this file. The first time, it also installs implicated
 rem (a minute or so). It then opens implicated in the browser. Leave this window open while
 rem you use implicated: the door button, at the top right, stops it and closes the window.
-rem Anything after the name is passed on, e.g. "Start implicated.bat" --port 8001
+rem Anything after the name is passed on, e.g. "Start implicated.bat" --port 8100
 setlocal
 title implicated
 cd /d "%~dp0" 2>nul

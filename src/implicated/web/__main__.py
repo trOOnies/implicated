@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> None:
     if owner == "other":
         raise SystemExit(
             f"implicated did not start: another program is using port {args.port}.\n"
-            f"Start implicated on another one, e.g. with --port {args.port + 1}."
+            f"Start implicated on another one, e.g. with --port {args.port + 100}."
         )
 
     os.environ[HOST_ENV] = args.host  # a name the app answers to

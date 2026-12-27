@@ -48,7 +48,7 @@ app, stops implicated and closes the window.
   right-click it and pick *Send to* > *Desktop (create shortcut)*.
 - **To update**, close implicated and double-click **`Update implicated.bat`**.
 - **If another program uses its port**, `Start implicated.bat` says so: start it from PowerShell,
-  in the `implicated` folder, with `& '.\Start implicated.bat' --port 8001`.
+  in the `implicated` folder, with `& '.\Start implicated.bat' --port 8100`.
 - **To look around with demo data**, run `.venv\Scripts\python -m implicated.seed` in the
   `implicated` folder, after the first start. It adds the demo artists to your library.
 - **Your data** is in the `local` and `info` folders inside `implicated`. Updates don't touch
