@@ -23,7 +23,7 @@ dev = [
     "httpx",
     "pytest",
     "pytest-cov",
-    "ruff",
+    "ruff==0.17.8",  # the same in every project app
 ]
 
 [project.scripts]
