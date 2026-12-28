@@ -20,7 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx",
+    "httpx2",
     "pytest",
     "pytest-cov",
     "ruff==0.17.8",  # the same in every project app
