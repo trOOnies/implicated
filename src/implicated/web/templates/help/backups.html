@@ -10,6 +10,9 @@
     <p>To put it back, stop the app and run <code>make restore FILE=…</code>, or on Windows, in
     PowerShell in the <code>implicated</code> folder,
     <code>.venv\Scripts\python -m implicated.backup restore FILE</code>. It zips what was there first.</p>
+    <p>implicated also saves one by itself when it closes: one a day, the last 14, in
+    <code>local/backups/</code>. Closing its window instead of using the door button skips it. They
+    are on the same disk as your library, so keep a downloaded one somewhere else too.</p>
 
     <h3 id="export">📤 Export</h3>
     <p><a href="/import/export">Download</a> it: your library written out as an inbox, in YAML with a <code>uid</code> on every record, plus the files and

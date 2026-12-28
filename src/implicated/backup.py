@@ -6,7 +6,8 @@ all with ``--db path``.
 * **Backup**: an exact copy of the library folder (``local/``): a consistent snapshot of the
   database, the covers, artist pictures, lyrics, tabs, concerts and friends' files, plus a
   ``manifest.json``. ``restore`` puts it back as it was, after backing up what is there now.
-  Use it to move to another computer or to undo a mistake.
+  Use it to move to another computer or to undo a mistake. The app also writes one in
+  ``local/backups/`` when it closes, for each of the last days (see ``daily_backup``).
 * **Export**: the library written out as an **inbox** (see ``implicated.importer``):
   ``bands.yaml`` and every ``albums.yaml`` with a ``uid`` on each record, the covers, pictures,
   lyrics and tabs, ``concerts.csv``, ``tours.csv`` and your data as ``userdata.json``. Unzipped
@@ -26,7 +27,7 @@ import sys
 import tempfile
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 
 import yaml
@@ -35,7 +36,7 @@ from implicated import __version__
 from implicated.concerts import CONCERTS_FILE, TOURS_FILE
 from implicated.importer import USERDATA_FILE
 from implicated.inbox import _safe_parts
-from implicated.library import Library
+from implicated.library import IMAGE_TYPES, Library
 from implicated.models import folder_name, lyrics_file_name
 from implicated.userdata import export_data
 
@@ -43,6 +44,9 @@ BACKUP_FORMAT = "implicated-backup"
 EXPORT_FORMAT = "implicated-export"
 VERSION = 1
 MANIFEST = "manifest.json"
+# In the library folder, but not part of the library: backups leave it out and restore keeps it.
+BACKUPS_FOLDER = "backups"
+BACKUPS_KEPT = 14
 
 
 def _now() -> str:
@@ -89,13 +93,35 @@ def write_backup(lib: Library, target: str | Path) -> Path:
             "database": lib.path.name,
             **_counts(lib),
         }
-        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        # Not strict: a zip can't hold dates before 1980, which some files have.
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
             z.writestr(MANIFEST, json.dumps(manifest, indent=2))
             z.write(snapshot, lib.path.name)
             for path in sorted(root.rglob("*")):
-                if path.is_file() and not _is_database(path, lib.path) and path != target:
-                    z.write(path, path.relative_to(root).as_posix())
+                name = path.relative_to(root)
+                if name.parts[0] == BACKUPS_FOLDER or _is_database(path, lib.path):
+                    continue
+                if path.is_file() and path != target:
+                    # Images are compressed already: doing it again only takes time.
+                    image = path.suffix.lower() in IMAGE_TYPES
+                    z.write(path, name.as_posix(), zipfile.ZIP_STORED if image else None)
     return target
+
+
+def daily_backup(lib: Library, day: date, keep: int = BACKUPS_KEPT) -> Path:
+    """Write the backup of ``day`` in ``backups/``, in the library folder, and return its path.
+
+    A later one of the same day replaces it, and only the ``keep`` latest stay. It is written
+    under another name first, so a backup cut short never replaces a good one."""
+    folder = lib.path.parent / BACKUPS_FOLDER
+    folder.mkdir(exist_ok=True)
+    final = folder / file_name("backup", datetime.combine(day, time()))
+    partial = final.with_suffix(".partial")
+    write_backup(lib, partial)
+    partial.replace(final)
+    for old in sorted(folder.glob("implicated-backup-????-??-??.zip"))[:-keep]:
+        old.unlink()
+    return final
 
 
 def read_manifest(source: str | Path, kind: str = BACKUP_FORMAT) -> dict:
@@ -115,11 +141,14 @@ def read_manifest(source: str | Path, kind: str = BACKUP_FORMAT) -> dict:
 def restore(source: str | Path, db: str | Path) -> Path | None:
     """Replace the library folder of ``db`` with the backup at ``source``. What was there is
     first backed up beside the folder (``<folder>-before-restore-<when>.zip``), which is
-    returned (``None`` when there was no library yet). Stop the app first."""
+    returned (``None`` when there was no library yet). The daily backups stay. Stop the app
+    first."""
     source, db = Path(source), Path(db)
     manifest = read_manifest(source)
     root = db.parent
-    if root.resolve() in source.resolve().parents:
+    backups = root / BACKUPS_FOLDER
+    folders = source.resolve().parents
+    if root.resolve() in folders and backups.resolve() not in folders:
         raise ValueError("move the backup out of the library folder first: it is emptied")
     saved = None
     if db.is_file():
@@ -137,7 +166,8 @@ def restore(source: str | Path, db: str | Path) -> Path | None:
             entries.append((info, parts))
         if root.exists():
             for path in root.iterdir():
-                shutil.rmtree(path) if path.is_dir() else path.unlink()
+                if path != backups:
+                    shutil.rmtree(path) if path.is_dir() else path.unlink()
         root.mkdir(parents=True, exist_ok=True)
         for info, parts in entries:
             name = db.name if parts == (manifest.get("database"),) else None

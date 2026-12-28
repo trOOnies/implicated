@@ -195,6 +195,10 @@ info/
 | 💾 **Backup** | `local/`, exactly: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
 | 📤 **Export** | The library as an **inbox**: YAML with a `uid` on every record, covers, artist pictures (not the saved Pictures: only backups keep those), lyrics, tabs, concerts and `userdata.json` | *Download an export*, or `make export [FILE=...] [OWNER=...]`. Upload it on the Import page, here or in a fresh library, to rebuild it, or unzip it to edit by hand |
 
+When it closes, implicated also saves a backup in `local/backups/`: one a day, the last 14 kept
+(closing its window instead of using the door button skips it). Backups leave that folder out, and
+restoring one keeps it.
+
 Exporting and importing an export gives back the same export. Songs without an album have no place
 in `albums.yaml`, so exports leave them out (with a warning).
 

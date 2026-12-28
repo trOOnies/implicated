@@ -1,15 +1,19 @@
 import json
+import logging
 import zipfile
 from dataclasses import replace
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 import yaml
+from fastapi.testclient import TestClient
 
 from implicated import backup, inbox
 from implicated.importer import accept
 from implicated.library import Library
 from implicated.models import AlbumIn, ArtistIn, MemberIn, PlaylistIn, SongIn
+from implicated.web import create_app
 
 
 def full_library(root: Path) -> Library:
@@ -146,6 +150,47 @@ def test_export_warns_about_songs_without_an_album(tmp_path: Path):
     lib.create_song(SongIn(a.id, "Single"))
     report = backup.write_export(lib, tmp_path / "x.zip")
     assert report.warnings == ["Solo / Single: left out, it has no album"]
+
+
+def test_closing_the_app_saves_the_backup_of_the_day(tmp_path: Path):
+    db = full_library(tmp_path / "local").path
+    folder = tmp_path / "local" / "backups"
+    for _ in range(2):  # a later one replaces it, and doesn't hold the first
+        with TestClient(create_app(db, tmp_path / "info"), base_url="http://127.0.0.1"):
+            pass
+        [saved] = folder.iterdir()
+        assert saved.name == f"implicated-backup-{date.today()}.zip"
+        with zipfile.ZipFile(saved) as z:
+            assert z.testzip() is None
+            assert not [name for name in z.namelist() if name.startswith("backups")]
+
+    lib = Library(db, db.parent)
+    lib.delete_artist(lib.find_artist("Portishead").id)
+    (folder / "mine.txt").write_text("kept")
+    backup.restore(saved, db)  # from the library folder itself, which keeps its backups
+    assert Library(db, db.parent).find_artist("Portishead")
+    assert {path.name for path in folder.iterdir()} == {saved.name, "mine.txt"}
+
+
+def test_only_the_latest_daily_backups_are_kept(tmp_path: Path):
+    lib = full_library(tmp_path / "local")
+    for n in range(4):
+        backup.daily_backup(lib, date(2026, 1, 30) + timedelta(days=n), keep=2)
+    assert sorted(path.name for path in (tmp_path / "local" / "backups").iterdir()) == [
+        "implicated-backup-2026-02-01.zip",
+        "implicated-backup-2026-02-02.zip",
+    ]
+
+
+def test_a_daily_backup_that_fails_only_logs_it(tmp_path: Path, monkeypatch, caplog):
+    def full(lib, day):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr("implicated.web.daily_backup", full)
+    app = create_app(tmp_path / "local" / "implicated.db", tmp_path / "info")
+    with caplog.at_level(logging.ERROR), TestClient(app, base_url="http://127.0.0.1"):
+        pass
+    assert "couldn't write today's backup" in caplog.text
 
 
 def test_cli(tmp_path: Path, capsys, monkeypatch):
