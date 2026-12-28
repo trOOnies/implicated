@@ -55,6 +55,8 @@
     const input = event.target.closest?.(".search-field input[name=q]");
     if (!input) return;
     if (event.key === "Enter") {
+      // Not the Enter that confirms text being composed (229: Safari's), which searches nothing.
+      if (event.isComposing || event.keyCode === 229) return;
       takeFilters(input, true); // the form's own submit then searches
     } else if (event.key === "Backspace" && input.selectionStart === 0 && input.selectionEnd === 0) {
       const chip = input.closest(".search-field").querySelector(".search-chip:last-of-type");

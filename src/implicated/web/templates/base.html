@@ -9,7 +9,7 @@
   {# Follows the computer's light/dark setting, unless the header's moon/sun button picked the
      other one; read before the page shows, so it never flashes the wrong theme. #}
   <meta name="color-scheme" content="light dark">
-  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("theme") ?? "light dark"; } catch {}</script>
+  <script>try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("implicated-theme") ?? "light dark"; } catch {}</script>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='favicon.svg') }}">
   <link rel="stylesheet" href="{{ asset('style.css') }}">
   <script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
@@ -20,6 +20,7 @@
 </head>
 {# Pages can set `wide` to use the whole window width (see .wide-page). #}
 <body{% if active == 'live' %} class="live-page"{% elif wide %} class="wide-page"{% endif %}>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/" title="Overview"{% if active == 'home' %} aria-current="page"{% endif %}>
       <img src="{{ url_for('static', path='favicon.svg') }}" width="26" height="26" alt="">
@@ -50,7 +51,7 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M6 3l7 2.5V21H6z"/><circle cx="11" cy="13" r=".6" fill="currentColor"/></svg>
     </button>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   {# Asks the hx-confirm questions (see confirm.js). #}
@@ -75,13 +76,13 @@
       const target = shown === "dark" ? "light" : "dark";
       colorScheme.content = target === system ? "light dark" : target;
       try {
-        if (target === system) localStorage.removeItem("theme");
-        else localStorage.setItem("theme", target);
+        if (target === system) localStorage.removeItem("implicated-theme");
+        else localStorage.setItem("implicated-theme", target);
       } catch {}
     }
     // Other open tabs follow the switch.
     addEventListener("storage", (event) => {
-      if (event.key === "theme" || event.key === null) colorScheme.content = event.newValue ?? "light dark";
+      if (event.key === "implicated-theme" || event.key === null) colorScheme.content = event.newValue ?? "light dark";
     });
   </script>
   <footer class="site-footer">

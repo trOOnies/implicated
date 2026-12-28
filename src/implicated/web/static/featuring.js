@@ -107,6 +107,9 @@
     } else if (event.key === "Enter") {
       // Never submit the form from the search box.
       event.preventDefault();
+      // The Enter that confirms text being composed (Japanese, Chinese...) picks nothing yet.
+      // keyCode 229 is Safari's, which ends the composition before the keydown.
+      if (event.isComposing || event.keyCode === 229) return;
       if (!list.hidden && at >= 0) add(input, options[at]);
     } else if (event.key === "Escape" && !list.hidden) {
       event.preventDefault();
