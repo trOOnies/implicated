@@ -2,8 +2,8 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import Sample, add_sample
 
+from conftest import Sample, add_sample
 from implicated.library import Library
 from implicated.models import AlbumIn, ArtistIn, FolderIn, PlaylistIn, SongIn, SongVideoIn
 from implicated.userdata import (
@@ -124,8 +124,8 @@ def test_playlists_keep_their_folder(lib, sample):
 
     other = Library(lib.path.with_name("other.db"))
     add_sample(other)
-    report = import_data(other, export_data(lib) | {"playlists": playlists + [
-        {"name": "Odd", "folder": "Setlists", "songs": []}]})  # fmt: skip
+    odd = {"name": "Odd", "folder": "Setlists", "songs": []}
+    report = import_data(other, export_data(lib) | {"playlists": [*playlists, odd]})
     assert report.warnings == [
         "playlist 'Odd': Setlists is a built-in folder; it stays where it is"
     ]

@@ -7,10 +7,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from conftest import Sample
 from fastapi.testclient import TestClient
-from test_imagesize import png
 
+from conftest import Sample
 from implicated import inbox
 from implicated.library import Library
 from implicated.models import (
@@ -38,6 +37,7 @@ from implicated.web.views import (
     tenure,
     when,
 )
+from test_imagesize import png
 
 # Template helpers
 

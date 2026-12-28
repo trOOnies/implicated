@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import socket
@@ -133,7 +134,8 @@ def main(argv: list[str] | None = None) -> None:
         return
     # The exit button stops this process, which then stops the app's worker.
     os.environ[SERVER_PID] = str(os.getpid())
-    try:
+    # uvicorn raises the Ctrl+C (or exit button) signal again once it has shut down.
+    with contextlib.suppress(KeyboardInterrupt):
         uvicorn.run(
             "implicated.web:create_app",
             factory=True,
@@ -141,9 +143,6 @@ def main(argv: list[str] | None = None) -> None:
             port=args.port,
             reload=True,
         )
-    except KeyboardInterrupt:
-        # uvicorn raises the Ctrl+C (or exit button) signal again once it has shut down.
-        pass
 
 
 if __name__ == "__main__":

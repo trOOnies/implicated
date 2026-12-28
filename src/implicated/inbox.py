@@ -72,9 +72,9 @@ def archive(
         (info_dir / path).rename(target / path)
     # The folders left empty go too.
     for path in sorted(info_dir.rglob("*"), reverse=True):
-        if path.is_dir() and path.relative_to(info_dir).parts[0] != ARCHIVE:
-            if not any(path.iterdir()):
-                path.rmdir()
+        archived = path.relative_to(info_dir).parts[0] == ARCHIVE
+        if path.is_dir() and not archived and not any(path.iterdir()):
+            path.rmdir()
     return target
 
 

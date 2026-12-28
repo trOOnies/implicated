@@ -89,9 +89,11 @@ Windows also sees what runs in WSL: if the WSL copy is already running on the sa
 
 ### Tests
 
-`make test` runs them with coverage, and `make lint` runs ruff. GitHub Actions runs both on Linux
-and Windows, with Python 3.10 and 3.13 (`.github/workflows/tests.yml`). The `.bat` files are
-checked out with Windows line endings, which `cmd` needs, whatever the system (`.gitattributes`).
+`make test` runs them with coverage, `make lint` runs ruff and applies its fixes, `make format`
+formats the code, and `make check` does all three without changing files. GitHub Actions runs them
+on Linux and Windows, with Python 3.10 and 3.13 (`.github/workflows/tests.yml`). The `.bat` files
+are checked out with Windows line endings, which `cmd` needs, whatever the system
+(`.gitattributes`).
 
 ## 🧭 What's inside
 
@@ -471,4 +473,4 @@ file under the same name replaces the old one, and *Forget* removes it.
 
 ## 📜 License
 
-implicated is free software under the **GNU General Public License v3.0**. See [LICENSE](LICENSE). ⭐
+implicated is free software under the **GNU General Public License v3.0** or any later version. See [LICENSE](LICENSE). ⭐

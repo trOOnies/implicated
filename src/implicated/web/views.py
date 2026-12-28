@@ -15,6 +15,7 @@ so they refresh themselves:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import itertools
 import logging
@@ -391,7 +392,7 @@ def _showcase(lib: Library, kind: str | None, order: str | None) -> dict:
     kind = kind if kind in SHOWCASE_TYPES else "album"
     order = order if order in SHOWCASE_ORDERS[kind] else next(iter(SHOWCASE_ORDERS[kind]))
     filters = {"favorites": order == "favorites", "listen_later": order == "later"}
-    label, sort, more = SHOWCASE_ORDERS[kind][order]
+    _label, sort, more = SHOWCASE_ORDERS[kind][order]
     limit = SHOWCASE_SIZE + 1
     if kind == "artist":
         records = lib.list_artists(**filters, order=sort, limit=limit)
@@ -2849,18 +2850,14 @@ def _add_songs_context(lib: Library, playlist_id: int, params: ImmutableMultiDic
     playlist = found(lib.get_playlist, playlist_id)
     ids = []
     for value in [*params.getlist("song_id"), params.get("add")]:
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             ids.append(int(value))
-        except (TypeError, ValueError):
-            pass
     drop = _id(params, "drop")
     pending = []
     for song_id in dict.fromkeys(ids):
         if song_id != drop:
-            try:
+            with contextlib.suppress(NotFound):  # deleted since it was listed
                 pending.append(lib.get_song_summary(song_id))
-            except NotFound:
-                pass  # deleted since it was listed
     # Filters are tags in the search box (``f``, one each) or typed in it, like "artist:abba".
     search = parse_song_query(params.getlist("f"), _text(params, "q"))
     added = params.get("add") is not None

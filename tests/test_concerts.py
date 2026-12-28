@@ -199,7 +199,7 @@ def test_a_file_open_in_another_program(tmp_path, monkeypatch):
         raise PermissionError(5, "Access is denied")
 
     monkeypatch.setattr("implicated.concerts.os.replace", refuse)
-    with pytest.raises(OSError, match="concerts.csv is open in another program"):
+    with pytest.raises(OSError, match=r"concerts.csv is open in another program"):
         set_status(path, 2, date(2026, 12, 9), "Air", "want", TODAY)
     assert path.read_text() == "date;band;Want to go;Going\n2026-12-09;Air;;\n"
     assert [p.name for p in tmp_path.iterdir()] == ["concerts.csv"]

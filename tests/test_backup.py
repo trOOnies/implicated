@@ -24,7 +24,7 @@ def full_library(root: Path) -> Library:
             "Bristol band",
             "https://en.wikipedia.org/wiki/Portishead_(band)",
             favorite=True,
-        )  # fmt: skip
+        )
     )
     b = lib.create_artist(ArtistIn("Beth Gibbons"))
     lib.set_members(a.id, [MemberIn("Beth Gibbons", ["Vocals"], 1991)])
@@ -73,8 +73,10 @@ def test_backup_and_restore(tmp_path: Path):
     portishead = again.find_artist("Portishead")
     assert portishead.favorite and again.image_path(portishead.id).read_bytes() == b"picture"
     assert (tmp_path / "local" / "concerts.csv").is_file()
-    assert "Did you really" in (tmp_path / "local" / "bands" / "Portishead" / "songs" /
-                                "Mysterons.txt").read_text()  # fmt: skip
+    assert (
+        "Did you really"
+        in (tmp_path / "local" / "bands" / "Portishead" / "songs" / "Mysterons.txt").read_text()
+    )
 
     with pytest.raises(ValueError, match="not an implicated backup"):
         backup.restore(tmp_path / "local" / "concerts.csv", lib.path)
@@ -113,7 +115,7 @@ def test_export_round_trips_through_the_inbox(tmp_path: Path):
             lib.find_artist("Portishead").id,
             albums and lib.find_album(lib.find_artist("Portishead").id, "Dummy").id,
             "Sour Times",
-        ).uid,  # fmt: skip
+        ).uid,
         "duration": "1:02:05",
         "no_lyrics": True,
         "explicit": True,

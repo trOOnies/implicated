@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import sqlite3
@@ -625,7 +626,7 @@ def _move_file(old: Path, new: Path, copy: bool) -> None:
 def _split(row: sqlite3.Row, prefix: str) -> tuple[dict, dict]:
     """Split a joined row into the record's own columns and the ``prefix``-ed extras."""
     own, extra = {}, {}
-    for key in row.keys():
+    for key in row.keys():  # noqa: SIM118 (looping over a Row gives its values)
         if key.startswith(prefix):
             extra[key.removeprefix(prefix)] = row[key]
         else:
@@ -2407,10 +2408,9 @@ class Library:
         self._delete("playlists", playlist_id)
         self._remove_files(self.playlist_covers_dir, [playlist.cover])
         if self.media_dir is not None and playlist.name.casefold() not in self.setlist_playlists():
-            try:
+            # When the file cannot be changed, it keeps naming the playlist.
+            with contextlib.suppress(OSError, UnicodeDecodeError):
                 clear_setlist(self.media_dir / CONCERTS_FILE, playlist.name)
-            except (OSError, UnicodeDecodeError):
-                pass  # the file cannot be changed: it keeps naming the playlist
 
     def set_playlist_cover_data(self, playlist_id: int, data: bytes, file_name: str) -> Playlist:
         """Make the image ``data`` (say, an upload) the playlist's own cover, its type coming
