@@ -32,7 +32,13 @@ implicated = "implicated.web.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"implicated.web" = ["templates/*.html", "static/*", "static/alphatab/*", "static/alphatab/*/*"]
+"implicated.web" = [
+    "templates/*.html",
+    "templates/help/*.html",
+    "static/*",
+    "static/alphatab/*",
+    "static/alphatab/*/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
