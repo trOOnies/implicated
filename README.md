@@ -56,19 +56,20 @@ app, stops implicated and closes the window.
   **Import** page now and then.
 
 The `make` commands below only run other ones, listed in the `Makefile`: on Windows, run those
-from PowerShell, in the `implicated` folder, with `.venv\Scripts\python` for `$(PYTHON)`.
+from PowerShell, in the `implicated` folder, with `.venv\Scripts\python` for `uv run python`.
 
 ### Linux (and WSL)
 
+You need [uv](https://docs.astral.sh/uv/). It installs the right Python for you.
+
 ```sh
-python3 -m venv .venv && source .venv/bin/activate
-make install   # pip install -e ".[dev]"
+make install   # uv sync
 make seed      # optional: demo artists, albums, songs and plays
 make serve     # http://127.0.0.1:8000 (restarts when the code changes)
 ```
 
 Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/docs`**. Without
-`make`, run `implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
+`make`, run `uv run implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
 `--port`).
 
 implicated has no login, so it only answers to this computer's own names (`localhost`, `127.0.0.1`,
@@ -146,7 +147,7 @@ what you edit in the app always stays.
 
 ```sh
 make import-preview  # only show what would change
-make import          # show it, and import if you say yes (python -m implicated.importer --yes skips asking)
+make import          # show it, and import if you say yes (uv run python -m implicated.importer --yes skips asking)
 ```
 
 ```
