@@ -5,19 +5,14 @@
     friends' files.</p>
 
     <h3 id="backup">🗃️ Backup</h3>
-    <p><a href="/import/backup">Download</a> it: that folder, exactly but for its
-    daily copies, as a zip.</p>
+    <p><a href="/import/backup">Download</a> it: that folder, exactly, as a
+    zip.</p>
     <p>To put it back, stop the app and run <code>make restore FILE=…</code>, or on Windows, in
     PowerShell in the <code>implicated</code> folder,
     <code>.venv\Scripts\python -m implicated.backup restore FILE</code>. It zips what was there first.</p>
-
-    <h3 id="daily">🕰️ Daily copies</h3>
-    <p>Each day you use it, the app also copies the database to <code>local/backups/</code> when it
-    first starts, and again when it closes, and keeps the last 14 days. Leave with the door button:
-    closing the window instead may leave that day's copy without what you did since the start.</p>
-    <p>To go back to one, stop the app and put it in place of <code>local/implicated.db</code>.
-    They only hold the database, not the covers, pictures, lyrics, tabs, concerts or friends' files,
-    and they are on the same disk, so download a backup now and then too.</p>
+    <p>implicated also saves one by itself when it closes: one a day, the last 14, in
+    <code>local/backups/</code>. Closing its window instead of using the door button skips it. They
+    are on the same disk as your library, so keep a downloaded one somewhere else too.</p>
 
     <h3 id="export">📤 Export</h3>
     <p><a href="/import/export">Download</a> it: your library written out as an inbox, in YAML with a <code>uid</code> on every record, plus the files and

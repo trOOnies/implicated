@@ -52,5 +52,5 @@ def test_read_lrc(tmp_path):
     path.write_text("[00:01.00]Ñandú", encoding="utf-8")
     assert read_lrc(path) == [TimedLine(1000, "Ñandú")]
     path.write_bytes(b"\xff\xfe")
-    with pytest.raises(ValueError, match="Song.lrc is not UTF-8"):
+    with pytest.raises(ValueError, match=r"Song.lrc is not UTF-8"):
         read_lrc(path)

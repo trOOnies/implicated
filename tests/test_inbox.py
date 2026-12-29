@@ -76,9 +76,9 @@ def test_upload_single_files(tmp_path: Path):
     assert inbox.add_upload(info, "sol.json", export) == [Path("userdata.json")]
     with pytest.raises(ValueError, match="not an implicated data export"):
         inbox.add_upload(info, "other.json", b"{}")
-    with pytest.raises(ValueError, match="zip an albums.yaml"):
+    with pytest.raises(ValueError, match=r"zip an albums.yaml"):
         inbox.add_upload(info, "albums.yaml", b"{}")
-    with pytest.raises(ValueError, match="upload a .zip"):
+    with pytest.raises(ValueError, match=r"upload a .zip"):
         inbox.add_upload(info, "notes.txt", b"hi")
 
 

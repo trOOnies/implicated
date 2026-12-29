@@ -667,9 +667,12 @@ def _import_song_files(
             words = plain_lyrics(read_lrc(lrc))
         except ValueError:
             report.warnings.append(f"{lrc.parent.parent.name}: lyrics {lrc.name!r} is not UTF-8")
-    if timed is not None and target is not None:
-        if _copy(timed, lib.lrc_path(song.id) or target.with_suffix(".lrc"), report):
-            report.lyrics_files += 1
+    if (
+        timed is not None
+        and target is not None
+        and _copy(timed, lib.lrc_path(song.id) or target.with_suffix(".lrc"), report)
+    ):
+        report.lyrics_files += 1
     if tab is not None:
         current = lib.tab_path(song.id)
         if current is not None and current.suffix.lower() != tab.suffix.lower():

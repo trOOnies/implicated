@@ -7,10 +7,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from conftest import Sample
 from fastapi.testclient import TestClient
-from test_imagesize import png
 
+from conftest import Sample
 from implicated import inbox
 from implicated.library import Library
 from implicated.models import (
@@ -38,6 +37,7 @@ from implicated.web.views import (
     tenure,
     when,
 )
+from test_imagesize import png
 
 # Template helpers
 
@@ -719,10 +719,17 @@ def test_dark_mode_follows_the_system_with_a_switch_by_exit(client: TestClient):
     page = client.get("/").text
     assert '<html lang="en">' in page and "data-theme" not in page
     assert '<meta name="color-scheme" content="light dark">' in page
-    assert 'localStorage.getItem("theme") ?? "light dark"' in page
+    assert 'localStorage.getItem("implicated-theme") ?? "light dark"' in page
     theme = page.index('class="theme"')
     assert theme < page.index('class="exit"')  # to the left of Exit
     assert 'class="moon"' in page and 'class="sun"' in page
+
+
+def test_the_keyboard_can_skip_the_header(client: TestClient):
+    page = client.get("/").text
+    skip = page.index('<a class="skip-link" href="#main">Skip to content</a>')
+    assert page.index("<body") < skip < page.index("<header")
+    assert '<main id="main" tabindex="-1">' in page
 
 
 def test_playing_clears_listen_later(client: TestClient, client_lib: Library, web_sample: Sample):

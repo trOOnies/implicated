@@ -3,8 +3,8 @@
 import json
 
 import pytest
-from conftest import Sample, add_sample
 
+from conftest import Sample, add_sample
 from implicated import duo
 from implicated.library import Library, NotFound
 from implicated.models import AlbumIn, PlaylistIn, SongIn
@@ -28,7 +28,7 @@ def ids(songs) -> list[int]:
 
 def test_merge_and_unmerge(lib: Library, sample: Sample):
     first, second = sample.song_ids
-    album, (d_first, d_second, bonus) = deluxe(lib, sample)
+    _album, (d_first, _d_second, bonus) = deluxe(lib, sample)
     assert ids(lib.song_versions(first)) == [first]
     assert ids(lib.merge_suggestions(first)) == [d_first]
     with pytest.raises(ValueError, match="merged already"):
@@ -197,7 +197,7 @@ def test_deleting_a_main_version_hands_over(lib: Library, sample: Sample):
 
 
 def test_merges_round_trip_through_your_data(lib: Library, sample: Sample, tmp_path):
-    first, second = sample.song_ids
+    first, _second = sample.song_ids
     _album, (d_first, *_rest) = deluxe(lib, sample)
     lib.merge_songs(first, [d_first])
     lib.toggle_favorite("song", first)

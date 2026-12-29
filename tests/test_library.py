@@ -3,9 +3,8 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from conftest import Sample, add_sample
-from test_imagesize import png
 
+from conftest import Sample, add_sample
 from implicated.library import SCHEMA, Library, NotFound
 from implicated.lrc import TimedLine
 from implicated.models import (
@@ -21,6 +20,7 @@ from implicated.models import (
     SongIn,
     SongVideoIn,
 )
+from test_imagesize import png
 
 # Artists
 
@@ -225,7 +225,7 @@ def test_set_cover_data(lib: Library, sample: Sample):
 
 
 def test_covers_cannot_be_gifs(lib: Library, sample: Sample, image):
-    with pytest.raises(ValueError, match="cover must be one of .avif, .jpg, .jpeg, .png, .webp$"):
+    with pytest.raises(ValueError, match=r"cover must be one of .avif, .jpg, .jpeg, .png, .webp$"):
         lib.set_cover(sample.album_id, image("animated.GIF"))
     with pytest.raises(ValueError, match="cover must be one of"):
         lib.set_cover_data(sample.album_id, b"gif", "animated.gif")
@@ -474,7 +474,7 @@ def test_plays(lib: Library, sample: Sample):
     lib.record_play(sample.song_ids[1], "2020-01-01T00:00:00+00:00")
 
     recent = lib.recent_plays()
-    assert [p.id for p, _ in recent][0] == play.id
+    assert next(p.id for p, _ in recent) == play.id
     assert recent[0][1].song.title == "Mysterons"
     assert len(lib.recent_plays(limit=1)) == 1
     with pytest.raises(NotFound):
@@ -1199,7 +1199,7 @@ def test_stats_without_plays(lib: Library, sample: Sample):
     # Spellings differing in case count together, under the first one seen; ties go A-Z.
     assert [(p.label, p.value) for p in stats.genres] == [("Rock", 2), ("Trip hop", 2)]
     assert [(p.label, p.value) for p in stats.albums_per_decade] == [("1980s", 1), ("1990s", 1)]
-    assert [(p.label, p.value) for p in stats.ratings][0] == ("★★★★★", 1)
+    assert next((p.label, p.value) for p in stats.ratings) == ("★★★★★", 1)
 
 
 def test_stats_with_plays(lib: Library, sample: Sample):
@@ -1336,7 +1336,7 @@ def test_reload_lyrics(files_lib: Library, lib: Library, sample: Sample):
     assert files_lib.reload_lyrics(song_id).lyrics == "Kept"  # the file is made from them
     assert path.read_text() == "Kept\n"
     path.write_bytes(b"\xff\xfe")
-    with pytest.raises(ValueError, match="Mysterons.txt is not UTF-8"):
+    with pytest.raises(ValueError, match=r"Mysterons.txt is not UTF-8"):
         files_lib.reload_lyrics(song_id)
     with pytest.raises(NotFound):
         files_lib.lyrics_path(99)
@@ -1364,7 +1364,7 @@ def test_timed_lyrics(files_lib: Library, lib: Library, sample: Sample):
 
     text.write_text("")
     lrc.write_bytes(b"\xff\xfe")
-    with pytest.raises(ValueError, match="(?i)mysterons.lrc is not UTF-8"):
+    with pytest.raises(ValueError, match=r"(?i)mysterons.lrc is not UTF-8"):
         files_lib.reload_lyrics(song_id)
     lrc.unlink()
     assert files_lib.reload_lyrics(song_id).lyrics is None

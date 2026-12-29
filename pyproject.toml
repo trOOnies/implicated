@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "implicated"
 version = "0.1.0"
 description = "App for managing and exploring your music taste"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.110",
@@ -17,13 +18,12 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "build",
-    "httpx",
+    "httpx2",
     "pytest",
     "pytest-cov",
-    "ruff",
+    "ruff==0.17.8",  # the same in every project app
 ]
 
 [project.scripts]
@@ -33,7 +33,13 @@ implicated = "implicated.web.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"implicated.web" = ["templates/*.html", "static/*", "static/alphatab/*", "static/alphatab/*/*"]
+"implicated.web" = [
+    "templates/*.html",
+    "templates/help/*.html",
+    "static/*",
+    "static/alphatab/*",
+    "static/alphatab/*/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -43,7 +49,16 @@ source = ["implicated"]
 
 [tool.ruff]
 line-length = 100
-src = ["src"]
+target-version = "py310"
+src = ["src", "tests"]
 
+# The same rules in every project app.
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "RUF"]
+ignore = [
+    "B008",  # FastAPI's Depends(), Query()... belong in argument defaults
+    # Characters like × and … are meant, in strings, docstrings and comments
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]

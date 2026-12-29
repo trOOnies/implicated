@@ -1,6 +1,6 @@
-from conftest import Sample
 from fastapi.testclient import TestClient
 
+from conftest import Sample
 from implicated.library import Library
 
 

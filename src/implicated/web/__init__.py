@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import mimetypes
 import os
+import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -14,10 +17,12 @@ from fastapi.staticfiles import StaticFiles
 from implicated import __version__
 from implicated.api import TAGS as api_tags
 from implicated.api import router as api_router
-from implicated.daily_backup import back_up_on_closing, back_up_on_starting
+from implicated.backup import daily_backup
 from implicated.library import Library
 from implicated.web.security import keep_other_sites_out
 from implicated.web.views import router as views_router
+
+logger = logging.getLogger(__name__)
 
 HERE = Path(__file__).parent
 DEFAULT_DB = "local/implicated.db"
@@ -45,15 +50,19 @@ def create_app(db_path: str | Path | None = None, info_dir: str | Path | None = 
     db_path = Path(db_path or os.environ.get("IMPLICATED_DB", DEFAULT_DB))
     info_dir = Path(info_dir or os.environ.get("IMPLICATED_INFO", DEFAULT_INFO))
     info_dir.mkdir(parents=True, exist_ok=True)
-    back_up_on_starting(db_path)  # before Library opens it, and upgrades it if needed
+    library = Library(db_path, db_path.parent)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """On closing, save the backup of today."""
         yield
-        back_up_on_closing(db_path)
+        try:
+            daily_backup(library, date.today())
+        except (OSError, sqlite3.Error):
+            logger.exception("implicated couldn't write today's backup")
 
     app = FastAPI(title="implicated", version=__version__, openapi_tags=api_tags, lifespan=lifespan)
-    app.state.library = Library(db_path, db_path.parent)
+    app.state.library = library
     app.state.info_dir = info_dir
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     app.include_router(api_router)

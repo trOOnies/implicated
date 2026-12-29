@@ -56,19 +56,20 @@ app, stops implicated and closes the window.
   **Import** page now and then.
 
 The `make` commands below only run other ones, listed in the `Makefile`: on Windows, run those
-from PowerShell, in the `implicated` folder, with `.venv\Scripts\python` for `$(PYTHON)`.
+from PowerShell, in the `implicated` folder, with `.venv\Scripts\python` for `uv run python`.
 
 ### Linux (and WSL)
 
+You need [uv](https://docs.astral.sh/uv/). It installs the right Python for you.
+
 ```sh
-python3 -m venv .venv && source .venv/bin/activate
-make install   # pip install -e ".[dev]"
+make install   # uv sync
 make seed      # optional: demo artists, albums, songs and plays
 make serve     # http://127.0.0.1:8000 (restarts when the code changes)
 ```
 
 Then open **<http://127.0.0.1:8000>** and enjoy! The JSON API docs are at **`/docs`**. Without
-`make`, run `implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
+`make`, run `uv run implicated` (options: `--open` to open it in the browser, `--reload`, `--host`,
 `--port`).
 
 implicated has no login, so it only answers to this computer's own names (`localhost`, `127.0.0.1`,
@@ -88,9 +89,11 @@ Windows also sees what runs in WSL: if the WSL copy is already running on the sa
 
 ### Tests
 
-`make test` runs them with coverage, and `make lint` runs ruff. GitHub Actions runs both on Linux
-and Windows, with Python 3.10 and 3.13 (`.github/workflows/tests.yml`). The `.bat` files are
-checked out with Windows line endings, which `cmd` needs, whatever the system (`.gitattributes`).
+`make test` runs them with coverage, `make lint` runs ruff and applies its fixes, `make format`
+formats the code, and `make check` does all three without changing files. GitHub Actions runs them
+on Linux and Windows, with Python 3.10 and 3.13 (`.github/workflows/tests.yml`). The `.bat` files
+are checked out with Windows line endings, which `cmd` needs, whatever the system
+(`.gitattributes`).
 
 ## 🧭 What's inside
 
@@ -130,7 +133,6 @@ prepare by hand, imported when you say so.
 | 📸 Pictures you saved of artists | `local/pictures/`, next to the library | |
 | 📝 Lyrics, timed lyrics, tabs | `local/bands/<artist>/songs/` and `tabs/` | |
 | 🎟️ Concerts and tours | `local/concerts.csv`, `local/tours.csv` | |
-| 🕰️ Daily copies of the library | `local/backups/`, next to the library | |
 | 📥 The inbox, and its archives | `info/` and `info/archive/` (git-ignored) | `IMPLICATED_INFO` |
 
 > [!TIP]
@@ -147,7 +149,7 @@ what you edit in the app always stays.
 
 ```sh
 make import-preview  # only show what would change
-make import          # show it, and import if you say yes (python -m implicated.importer --yes skips asking)
+make import          # show it, and import if you say yes (uv run python -m implicated.importer --yes skips asking)
 ```
 
 ```
@@ -190,18 +192,15 @@ info/
 
 | | What's in it | How |
 | --- | --- | --- |
-| 💾 **Backup** | `local/`, exactly, but for the daily copies: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
+| 💾 **Backup** | `local/`, exactly: a snapshot of the database, covers, pictures, lyrics, tabs, concerts, friends | *Download a backup* on the Import page, or `make backup [FILE=...]`. `make restore FILE=...` (app stopped; on Windows, `.venv\Scripts\python -m implicated.backup restore FILE`) puts it back, after zipping what was there |
 | 📤 **Export** | The library as an **inbox**: YAML with a `uid` on every record, covers, artist pictures (not the saved Pictures: only backups keep those), lyrics, tabs, concerts and `userdata.json` | *Download an export*, or `make export [FILE=...] [OWNER=...]`. Upload it on the Import page, here or in a fresh library, to rebuild it, or unzip it to edit by hand |
+
+When it closes, implicated also saves a backup in `local/backups/`: one a day, the last 14 kept
+(closing its window instead of using the door button skips it). Backups leave that folder out, and
+restoring one keeps it.
 
 Exporting and importing an export gives back the same export. Songs without an album have no place
 in `albums.yaml`, so exports leave them out (with a warning).
-
-**Daily copies**: each day you use it, implicated also copies the database to
-`local/backups/implicated-YYYY-MM-DD.db` when it first starts, and again when it closes, and keeps
-the last 14 days. Leave with the door button or Ctrl+C: closing the window instead may leave that
-day's copy without what you did since the start. They only hold the database, not the covers, pictures, lyrics, tabs, concerts or friends, and they are on the same
-disk, so download a backup now and then too. To go back to one, stop the app and put it in place
-of `local/implicated.db`. Restoring a backup keeps them.
 
 ## 🎸 Lyrics and tabs
 
@@ -469,7 +468,6 @@ file under the same name replaces the old one, and *Forget* removes it.
 | `src/implicated/importer.py` | Inbox importer (with preview) for artists, members, albums, songs, covers, lyrics, tabs and CSVs |
 | `src/implicated/inbox.py` | The inbox: uploads, archives of accepted imports |
 | `src/implicated/backup.py` | Backup and restore of `local/`, and exports in the inbox format |
-| `src/implicated/daily_backup.py` | The daily copies of the database |
 | `src/implicated/migrate.py` | One-time move of an older `info/`'s lyrics, tabs and concerts into `local/` |
 | `src/implicated/concerts.py` | Reads and updates `concerts.csv` for the Concerts page |
 | `src/implicated/userdata.py` | Exports your own data to a JSON file and imports it back |
@@ -479,4 +477,4 @@ file under the same name replaces the old one, and *Forget* removes it.
 
 ## 📜 License
 
-implicated is free software under the **GNU General Public License v3.0**. See [LICENSE](LICENSE). ⭐
+implicated is free software under the **GNU General Public License v3.0** or any later version. See [LICENSE](LICENSE). ⭐

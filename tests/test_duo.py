@@ -2,8 +2,8 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import Sample, add_sample
 
+from conftest import Sample, add_sample
 from implicated import duo
 from implicated.library import Library
 from implicated.models import AlbumIn, ArtistIn, SongIn
